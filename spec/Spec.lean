@@ -57,11 +57,12 @@ The source of this specification is [`Spec.lean`](Spec.lean), a file that
 reproduces every definition without change, in the order of the source. Do
 not edit `SPEC.md` by hand (Section 8.3).
 
-Sections 2, 3.1, 4, 5, and 6 state their requirements twice: in prose and as
-Lean definitions. The two are meant to say the same thing. If they
-disagree, that is a defect of this document, and until it is corrected the
-Lean definition governs. Every other requirement, including all of Sections
-3.3 and 4.1, is stated in prose only.
+Sections 2 to 6 state their requirements twice: in prose and as Lean
+definitions. The two are meant to say the same thing. If they disagree, that
+is a defect of this document, and until it is corrected the Lean definition
+governs. A requirement with no definition beside it, such as the byte order
+of a native UUID type or the content of error messages, is stated in prose
+only.
 
 The code blocks contain three kinds of statement:
 
@@ -78,8 +79,9 @@ The code blocks contain three kinds of statement:
 The definitions treat a string as its sequence of bytes, one of the units
 that Section 4.1 allows, and a 128-bit value as a natural number below
 `2^128`. For input that is entirely ASCII they give the required result
-exactly. For other input, Section 4.1 allows either of two error kinds and
-the definitions give one of them.
+exactly. For other input, Section 4.1 allows either of two error kinds, the
+definitions give one of them, and `Allowed` in that section states the
+choice.
 
 Little Lean is needed to read them. `Fin n` is the type of natural numbers
 below `n`. `List α` is a finite sequence, written `[a, b, c]` or
@@ -247,7 +249,43 @@ pad the input, and MUST reject it as follows:
  * A byte sequence whose length is not exactly 16 fails with
    `invalid_length`.
  * An integer less than 0 or greater than `2^128 - 1` fails with `overflow`.
+-/
 
+/-- The error kinds of Section 7: `invalid_length`, `invalid_character`, and
+`overflow`. -/
+inductive Error where
+  | invalidLength | invalidCharacter | overflow
+  deriving DecidableEq, Repr
+
+deriving instance DecidableEq for Except
+
+/-- The value of a byte sequence, most significant byte first. -/
+def bytesValue : List Byte → Nat
+  | [] => 0
+  | b :: bs => b.val * 256^bs.length + bytesValue bs
+
+/-- The value to encode, from a byte sequence. `Fin.ofNat` reduces a number
+modulo `2^128`, which leaves the value of 16 bytes unchanged. -/
+def fromBytes (bs : List Byte) : Except Error UUID :=
+  if bs.length = 16 then .ok (Fin.ofNat _ (bytesValue bs)) else .error .invalidLength
+
+/-- The value to encode, from an integer. -/
+def fromInt (n : Int) : Except Error UUID :=
+  if h : 0 ≤ n ∧ n ≤ 2^128 - 1 then .ok ⟨n.toNat, by omega⟩ else .error .overflow
+
+/-- Claim: 16 bytes have a value below `2^128`. -/
+def BytesFit : Prop :=
+  ∀ bs : List Byte, bs.length = 16 → bytesValue bs < 2^128
+
+example : fromBytes [0xf4, 0xb2, 0x47, 0xfd, 0x1f, 0x87, 0x45, 0xd4, 0xaa, 0x06, 0x1c, 0x6f, 0xc0, 0xa8, 0xdf, 0xaf]
+    = .ok 0xf4b247fd1f8745d4aa061c6fc0a8dfaf := by decide
+example : fromBytes (List.replicate 15 0) = .error .invalidLength := by decide
+example : fromBytes (List.replicate 17 0) = .error .invalidLength := by decide
+example : fromInt 0xf4b247fd1f8745d4aa061c6fc0a8dfaf = .ok 0xf4b247fd1f8745d4aa061c6fc0a8dfaf := by decide
+example : fromInt (-1) = .error .overflow := by decide
+example : fromInt (2^128) = .error .overflow := by decide
+
+/-!
 Types that can only hold 128-bit values, such as a 16-byte array, an
 unsigned 128-bit integer, a pair of 64-bit integers taken as the high and low
 halves, or a native UUID type, need no checks.
@@ -274,14 +312,6 @@ following checks in this order and report the first one that fails:
 
 Otherwise the result is `V`.
 -/
-
-/-- The error kinds of Section 7: `invalid_length`, `invalid_character`, and
-`overflow`. -/
-inductive Error where
-  | invalidLength | invalidCharacter | overflow
-  deriving DecidableEq, Repr
-
-deriving instance DecidableEq for Except
 
 /-- The digits of a string, or `none` if a character is not in the alphabet. -/
 def parse : List Byte → Option (List Digit)
@@ -313,7 +343,26 @@ An implementation that returns bytes MUST return `V` as 16 bytes in
 big-endian order. An implementation that returns a native UUID type MUST
 build it from those bytes in the order of RFC 9562 (see Section 3.3 for
 platforms whose native byte order differs).
+-/
 
+/-- The `k` least significant bytes of `n`, most significant first, including
+leading zero bytes. -/
+def bytesOf : Nat → Nat → List Byte
+  | 0, _ => []
+  | k+1, n => ⟨n / 256^k % 256, Nat.mod_lt _ (by decide)⟩ :: bytesOf k (n % 256^k)
+
+def toBytes (v : UUID) : List Byte := bytesOf 16 v.val
+
+/-- Claim: `toBytes` and `fromBytes` are inverse to each other on the 16-byte
+sequences. -/
+def BytesRoundTrip : Prop :=
+  (∀ v : UUID, fromBytes (toBytes v) = .ok v) ∧
+    ∀ (bs : List Byte) (v : UUID), fromBytes bs = .ok v → toBytes v = bs
+
+example : toBytes 0xf4b247fd1f8745d4aa061c6fc0a8dfaf =
+    [0xf4, 0xb2, 0x47, 0xfd, 0x1f, 0x87, 0x45, 0xd4, 0xaa, 0x06, 0x1c, 0x6f, 0xc0, 0xa8, 0xdf, 0xaf] := by decide
+
+/-!
 The order matters when an input fails more than one check. For example,
 `Zzzzzzzzzzzzzzzzzzzzz0` has digits that overflow, but its last character is
 not in the alphabet, so it fails with `invalid_character`. An implementation
@@ -351,19 +400,37 @@ length check or the character check. For any input that contains a non-ASCII
 character, an implementation MAY report either `invalid_length` or
 `invalid_character`, whatever unit it uses. This also allows an
 implementation to reject non-ASCII input before checking the length.
--/
 
-/-- Claim: input with a byte `0x80` or above fails with one of the two kinds. -/
-def NonAsciiRejected : Prop :=
-  ∀ s : List Byte, (∃ b ∈ s, 128 ≤ b.val) →
-    decode s = .error .invalidLength ∨ decode s = .error .invalidCharacter
-
-/-!
 For string types that can hold arbitrary bytes or ill-formed text (such as
 Go `string`, Rust `&[u8]`, or PHP and Ruby strings), any byte `0x80` or above,
 any unpaired surrogate, and any ill-formed UTF-8 or UTF-16 sequence counts as
 a non-ASCII character: the input MUST be rejected, with either kind.
 
+The definitions below take the input as bytes: the bytes of a byte string,
+and otherwise the UTF-8 encoding of the text. A string that has no UTF-8
+encoding, such as one with an unpaired surrogate, is not ASCII.
+-/
+
+/-- Whether every byte of an input is ASCII. -/
+def isAscii (s : List Byte) : Bool := s.all (·.val < 128)
+
+/-- The results that this section allows for the input `s`, where `exact` is
+`decode` or `parseUuid` of Section 5: the result of `exact` for ASCII input,
+and either of the two kinds for any other input. -/
+abbrev Allowed (exact : List Byte → Except Error UUID) (s : List Byte) (r : Except Error UUID) : Prop :=
+  if isAscii s then r = exact s
+  else r = .error .invalidLength ∨ r = .error .invalidCharacter
+
+/-- Claim: `decode`, which measures the length in bytes, returns an allowed
+result for every input. -/
+def DecodeAllowed : Prop :=
+  ∀ s : List Byte, Allowed decode s (decode s)
+
+example : Allowed decode (bytes "XDY9dmBbcMBXqcRvYw8xJŁ") (.error .invalidLength) := by decide
+example : Allowed decode (bytes "XDY9dmBbcMBXqcRvYw8xJŁ") (.error .invalidCharacter) := by decide
+example : ¬ Allowed decode (bytes "XDY9dmBbcMBXqcRvYw8xJ\r\n") (.error .invalidCharacter) := by decide
+
+/-!
 An implementation MUST NOT map a non-ASCII character to an ASCII one. This
 includes keeping only its low 7 or 8 bits (U+0141 `Ł` is not `A`, even though
 its low byte is `0x41`), applying Unicode normalization, comparing under
@@ -371,7 +438,11 @@ canonical or compatibility equivalence (U+212A KELVIN SIGN is not `K`, even
 though Swift's `Character` comparison treats them as equal), and classifying
 digits with Unicode-aware functions (U+FF10 FULLWIDTH DIGIT ZERO is not
 `0`). Compare code units, code points, or bytes directly.
+-/
 
+example : ¬ Allowed decode (bytes "XDY9dmBbcMBXqcRvYw8xJŁ") (decode (bytes "XDY9dmBbcMBXqcRvYw8xJA")) := by decide
+
+/-!
 ## 5. UUID Strings
 
 Implementations usually accept and produce UUIDs as text. This section
@@ -428,6 +499,12 @@ def parseHex : List Byte → Option (List HexDigit)
 def hexValue : List HexDigit → Nat
   | [] => 0
   | d :: ds => d.val * 16^ds.length + hexValue ds
+
+/-- Claim: two hexadecimal digits for each byte, high digit first, have the
+value of the bytes. -/
+def HexIsBytes : Prop :=
+  ∀ bs : List Byte,
+    hexValue (bs.flatMap fun b => [Fin.ofNat _ (b.val / 16), Fin.ofNat _ b.val]) = bytesValue bs
 
 example : (bytes "09afAF").map hexDigit? = [some 0, some 9, some 10, some 15, some 10, some 15] := by decide
 example : (bytes "gG-").map hexDigit? = [none, none, none] := by decide
@@ -487,10 +564,9 @@ that contains a non-ASCII character, an implementation MAY report either
 `invalid_length` or `invalid_character`.
 -/
 
-/-- Claim: input with a byte `0x80` or above fails with one of the two kinds. -/
-def NonAsciiUuidRejected : Prop :=
-  ∀ s : List Byte, (∃ b ∈ s, 128 ≤ b.val) →
-    parseUuid s = .error .invalidLength ∨ parseUuid s = .error .invalidCharacter
+/-- Claim: `parseUuid` returns an allowed result for every input. -/
+def ParseUuidAllowed : Prop :=
+  ∀ s : List Byte, Allowed parseUuid s (parseUuid s)
 
 /-!
 
@@ -708,8 +784,7 @@ python3 spec/generate_vectors.py          # rewrite vectors.json
 python3 spec/generate_vectors.py --check  # fail if vectors.json is stale
 ```
 
-The [formal check](../formal/README.md) also runs the `roundtrip`,
-`encode.valid`, `encode.invalid`, and `decode.invalid` vectors through the
+The [formal check](../formal/README.md) also runs every vector through the
 definitions of this document.
 
 ### 8.3. Regenerating this document

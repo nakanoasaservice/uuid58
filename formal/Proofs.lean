@@ -193,8 +193,9 @@ theorem rangeByOrder : RangeByOrder := by
   obtain ⟨ds, hp⟩ := Option.isSome_iff_exists.mp ((parse_isSome s).mpr letters)
   exact overflow_iff len hp
 
-theorem nonAsciiRejected : NonAsciiRejected := by
-  intro s ⟨b, mem, high⟩
+theorem decode_nonAscii (s : List Byte) (high : ∃ b ∈ s, 128 ≤ b.val) :
+    decode s = .error .invalidLength ∨ decode s = .error .invalidCharacter := by
+  obtain ⟨b, mem, high⟩ := high
   by_cases len : s.length = 22
   · right
     cases hp : parse s with
@@ -326,8 +327,9 @@ private theorem hexUuid_rejects {s : List Byte} {b : Byte} (mem : b ∈ s) (bad 
   | none => rfl
   | some ds => simpa [bad] using parseHex_digits h b mem
 
-theorem nonAsciiUuidRejected : NonAsciiUuidRejected := by
-  intro s ⟨b, mem, high⟩
+theorem parseUuid_nonAscii (s : List Byte) (high : ∃ b ∈ s, 128 ≤ b.val) :
+    parseUuid s = .error .invalidLength ∨ parseUuid s = .error .invalidCharacter := by
+  obtain ⟨b, mem, high⟩ := high
   have bad := hex_ascii b high
   by_cases plain : s.length = 32
   · right; simpa [parseUuid, plain] using hexUuid_rejects mem bad
@@ -347,5 +349,110 @@ theorem nonAsciiUuidRejected : NonAsciiUuidRejected := by
           by simpa using digit⟩, (getElem!_pos s i hi).trans at_i⟩
       · rfl
     · left; simp [parseUuid, plain, dashed]
+
+/-! Section 4.1: the results allowed for non-ASCII input. -/
+
+theorem not_ascii {s : List Byte} (h : isAscii s = false) : ∃ b ∈ s, 128 ≤ b.val := by
+  simpa [isAscii] using h
+
+theorem decodeAllowed : DecodeAllowed := by
+  intro s
+  unfold Allowed
+  split
+  · rfl
+  · next h => exact decode_nonAscii s (not_ascii (by simpa using h))
+
+theorem parseUuidAllowed : ParseUuidAllowed := by
+  intro s
+  unfold Allowed
+  split
+  · rfl
+  · next h => exact parseUuid_nonAscii s (not_ascii (by simpa using h))
+
+/-! Section 3.3: values as 16 bytes. -/
+
+theorem bytesValue_lt (bs : List Byte) : bytesValue bs < 256 ^ bs.length := by
+  induction bs with
+  | nil => decide
+  | cons b bs ih =>
+    have h := Nat.mul_le_mul_right (256 ^ bs.length) (show b.val + 1 ≤ 256 from b.isLt)
+    rw [Nat.add_mul, Nat.one_mul] at h
+    simp only [bytesValue, List.length_cons, Nat.pow_succ, Nat.mul_comm (256^bs.length) 256]
+    omega
+
+@[simp] theorem length_bytesOf (k n : Nat) : (bytesOf k n).length = k := by
+  induction k generalizing n with
+  | zero => rfl
+  | succ k ih => simp [bytesOf, ih]
+
+theorem bytesValue_bytesOf (k n : Nat) (h : n < 256^k) : bytesValue (bytesOf k n) = n := by
+  induction k generalizing n with
+  | zero => simp_all [bytesOf, bytesValue, Nat.lt_one_iff]
+  | succ k ih =>
+    have p : 0 < 256^k := Nat.pow_pos (by decide)
+    have q : n / 256^k < 256 := (Nat.div_lt_iff_lt_mul p).2 (by simpa [Nat.pow_succ, Nat.mul_comm] using h)
+    simp only [bytesOf, bytesValue, length_bytesOf, Nat.mod_eq_of_lt q, ih _ (Nat.mod_lt _ p)]
+    simpa [Nat.mul_comm] using Nat.div_add_mod n (256^k)
+
+theorem bytesOf_bytesValue (bs : List Byte) : bytesOf bs.length (bytesValue bs) = bs := by
+  induction bs with
+  | nil => rfl
+  | cons b bs ih =>
+    have p : 0 < 256 ^ bs.length := Nat.pow_pos (by decide)
+    have bound := bytesValue_lt bs
+    have quotient : (b.val * 256^bs.length + bytesValue bs) / 256^bs.length = b.val := by
+      rw [Nat.mul_comm, Nat.mul_add_div p, Nat.div_eq_of_lt bound, Nat.add_zero]
+    have rest : (b.val * 256^bs.length + bytesValue bs) % 256^bs.length = bytesValue bs := by
+      rw [Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt bound]
+    have head : bytesValue (b :: bs) / 256^bs.length % 256 = b.val := by
+      rw [bytesValue, quotient]; exact Nat.mod_eq_of_lt b.isLt
+    have tail : bytesOf bs.length (bytesValue (b :: bs) % 256^bs.length) = bs := by
+      rw [bytesValue, rest, ih]
+    exact List.cons_eq_cons.mpr ⟨Fin.ext head, tail⟩
+
+theorem bytesFit : BytesFit := fun bs len => by
+  have bound := bytesValue_lt bs
+  rwa [len] at bound
+
+theorem bytesRoundTrip : BytesRoundTrip := by
+  constructor
+  · intro v
+    have fits : v.val < 256^16 := v.isLt
+    simp only [fromBytes, toBytes, length_bytesOf, ite_true, bytesValue_bytesOf _ _ fits]
+    exact congrArg Except.ok (Fin.ext (Nat.mod_eq_of_lt v.isLt))
+  · intro bs v ok
+    by_cases len : bs.length = 16
+    · have value : v.val = bytesValue bs := by
+        simp only [fromBytes, len, ite_true, Except.ok.injEq] at ok
+        rw [← ok]
+        exact Nat.mod_eq_of_lt (bytesFit bs len)
+      rw [toBytes, value, ← len, bytesOf_bytesValue]
+    · simp [fromBytes, len] at ok
+
+private theorem length_nibbles (bs : List Byte) :
+    (bs.flatMap fun b : Byte => [Fin.ofNat 16 (b.val / 16), Fin.ofNat 16 b.val]).length =
+      2 * bs.length := by
+  induction bs with
+  | nil => rfl
+  | cons b bs ih =>
+    simp only [List.flatMap_cons, List.length_append, List.length_cons, List.length_nil, ih]
+    omega
+
+theorem hexIsBytes : HexIsBytes := by
+  intro bs
+  induction bs with
+  | nil => rfl
+  | cons b bs ih =>
+    have high : b.val / 16 % 16 = b.val / 16 := Nat.mod_eq_of_lt (by have := b.isLt; omega)
+    simp only [List.flatMap_cons, List.cons_append, List.nil_append, hexValue, List.length_cons,
+      Fin.val_ofNat, length_nibbles, ih, bytesValue, high]
+    rw [Nat.pow_succ, Nat.pow_mul]
+    have square : (16 : Nat)^2 = 256 := rfl
+    rw [square]
+    generalize 256 ^ bs.length = p
+    have merge : b.val / 16 * (p * 16) + b.val % 16 * p = b.val * p := by
+      rw [Nat.mul_comm p 16, ← Nat.mul_assoc, ← Nat.add_mul]
+      congr 1; omega
+    rw [← Nat.add_assoc, merge]
 
 end Uuid58

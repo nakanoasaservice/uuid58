@@ -31,7 +31,9 @@ run_cmd do
       ``Uuid58.Js.divideWords_correct, ``Uuid58.Js.encode_correct, ``Uuid58.Js.digitAt_correct,
       ``Uuid58.Js.appendChunk_correct, ``Uuid58.Js.decode_correct, ``Uuid58.Js.invalid_index_correct,
       ``Uuid58.Js.roundtrip, ``Uuid58.Js.regex_correct, ``Uuid58.Js.isUuid58_correct,
-      ``Uuid58.Js.isUuid58_iff_decodeWords, ``Uuid58.Js.encodeBytesSafe_correct, ``Uuid58.Js.decodeBytesSafe_correct,
+      ``Uuid58.Js.isUuid58_iff_decodeWords, ``Uuid58.byteValue_spec, ``Uuid58.bigEndian_uuid,
+      ``Uuid58.Js.encodeBytesSpec_eq, ``Uuid58.Js.decodeBytesSpec_eq,
+      ``Uuid58.Js.encodeBytesSafe_correct, ``Uuid58.Js.decodeBytesSafe_correct,
       ``Uuid58.Js.encodeBytes_correct, ``Uuid58.Js.decodeBytes_correct,
       ``Uuid58.Js.bytes_decode_encode, ``Uuid58.Js.bytes_encode_decode,
       ``Uuid58.Js.Text.block_fits, ``Uuid58.Js.Text.parse_accepts, ``Uuid58.Js.Text.parse_canonical,
@@ -40,6 +42,7 @@ run_cmd do
       ``Uuid58.Js.encodeStringSpec_eq, ``Uuid58.Js.decodeStringSpec_eq,
       ``Uuid58.Js.encodeStringSafe_correct, ``Uuid58.Js.encodeStringSafe_accepts, ``Uuid58.Js.decodeStringSafe_correct,
       ``Uuid58.Js.encodeString_correct, ``Uuid58.Js.decodeString_correct,
+      ``Uuid58.Js.decode_allowed, ``Uuid58.Js.parseUuid_allowed,
       ``Uuid58.Js.text_decode_encode, ``Uuid58.Js.text_encode_decode,
       ``Uuid58.Js.stampRandom_correct, ``Uuid58.Js.uuid58_correct, ``Uuid58.Js.uuid58_roundtrip] do
     for axiomName in ← collectAxioms decl do

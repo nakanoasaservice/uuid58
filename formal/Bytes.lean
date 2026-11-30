@@ -1,4 +1,4 @@
-import Spec
+import Proofs
 
 /-! Big-endian UUID bytes in sections 3 and 4 of the specification. -/
 namespace Uuid58
@@ -62,5 +62,25 @@ theorem byteValue_bigEndian (k n : Nat) (fits : n < 256^k) : byteValue (bigEndia
     rw [List.foldl_append]
     change byteValue (bigEndian k (n / 256)) * 256 + n % 256 = n
     rw [ih _ bound]; omega
+
+/-! These functions are `bytesValue` and `bytesOf` of the specification. -/
+
+private theorem fold_value (bs : List Byte) (acc : Nat) :
+    bs.foldl pushByte acc = acc * 256^bs.length + bytesValue bs := by
+  induction bs generalizing acc with
+  | nil => simp [bytesValue]
+  | cons b bs ih =>
+    rw [List.foldl_cons, ih, pushByte, bytesValue, List.length_cons, Nat.pow_succ, Nat.add_mul,
+      Nat.mul_assoc, Nat.mul_comm 256, Nat.add_assoc]
+
+theorem byteValue_spec (bs : List Byte) : byteValue bs = bytesValue bs := by
+  simp [byteValue, fold_value]
+
+theorem bigEndian_spec (k n : Nat) (fits : n < 256^k) : bigEndian k n = bytesOf k n := by
+  have value := bytesValue_bytesOf k n fits
+  have back := bigEndian_byteValue (bytesOf k n)
+  rwa [byteValue_spec, value, length_bytesOf] at back
+
+theorem bigEndian_uuid (v : UUID) : bigEndian 16 v.val = toBytes v := bigEndian_spec 16 v.val v.isLt
 
 end Uuid58

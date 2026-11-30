@@ -131,4 +131,42 @@ theorem text_encode_decode (r : Rounding) (s uuid : List CodeUnit)
     rw [encodeStringSafe_correct, encodeStringSpec, Text.parse_canonical ⟨_, Words.valid_of_uuid v⟩]
     simp [Except.map, Words.uuid_ofNat, encoded_text_of_decode hv]
 
+/-! Section 4.1: a string measured in UTF-16 code units gets a result that the specification allows. -/
+
+/-- Bytes that stand for a string in section 4.1: the ASCII code units themselves, or any
+bytes that are not all ASCII when a unit is not. The UTF-8 encoding of a string is an example. -/
+def Renders (s : List CodeUnit) (bs : List Byte) : Prop :=
+  ((∀ u ∈ s, u.val < 128) → bs = s.map specByte) ∧ ((∃ u ∈ s, 128 ≤ u.val) → isAscii bs = false)
+
+private theorem allowed_of_renders (exact : List Byte → Except Error UUID)
+    (rejects : ∀ t : List Byte, (∃ b ∈ t, 128 ≤ b.val) →
+      exact t = .error .invalidLength ∨ exact t = .error .invalidCharacter)
+    {s : List CodeUnit} {bs : List Byte} (renders : Renders s bs) :
+    Allowed exact bs (exact (s.map specByte)) := by
+  unfold Allowed
+  by_cases ascii : ∀ u ∈ s, u.val < 128
+  · have same := renders.1 ascii
+    subst same
+    split
+    · rfl
+    · next h => exact rejects _ (not_ascii (by simpa using h))
+  · have high : ∃ u ∈ s, 128 ≤ u.val := by simpa using ascii
+    rw [renders.2 high]
+    simp only [Bool.false_eq_true, ite_false]
+    apply rejects
+    obtain ⟨u, mem, big⟩ := high
+    refine ⟨specByte u, List.mem_map.mpr ⟨u, mem, rfl⟩, ?_⟩
+    unfold specByte
+    rw [dite_eq_right (show ¬ u.val < 128 by omega)]
+
+/-- Decoding by code units returns a result that section 4.1 allows for the string. -/
+theorem decode_allowed {s : List CodeUnit} {bs : List Byte} (renders : Renders s bs) :
+    Allowed decode bs (decode (s.map specByte)) :=
+  allowed_of_renders decode decode_nonAscii renders
+
+/-- Parsing a UUID string by code units returns a result that section 4.1 allows. -/
+theorem parseUuid_allowed {s : List CodeUnit} {bs : List Byte} (renders : Renders s bs) :
+    Allowed parseUuid bs (parseUuid (s.map specByte)) :=
+  allowed_of_renders parseUuid parseUuid_nonAscii renders
+
 end Uuid58.Js
