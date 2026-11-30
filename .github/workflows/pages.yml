@@ -60,6 +60,13 @@ jobs:
           tar --zstd -xf lean.tar.zst
           echo "$RUNNER_TEMP/lean-${version#v}-linux/bin" >> "$GITHUB_PATH"
 
+      # Verso takes minutes to build. Lake rebuilds whatever the cache lacks.
+      - name: Cache the Verso build
+        uses: actions/cache@v6.1.0
+        with:
+          path: formal/.lake
+          key: verso-${{ runner.os }}-${{ hashFiles('formal/lean-toolchain', 'formal/lake-manifest.json', 'formal/lakefile.toml') }}
+
       - name: Build the spec page
         working-directory: ${{ github.workspace }}
         run: |

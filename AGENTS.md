@@ -8,7 +8,7 @@ Write issues, pull requests, and commit messages in English.
 
 One implementation per directory, all checked against `spec/vectors.json`. `site/` is the website (it builds against `js/` and reads `spec/`). `formal/` holds the Lean proofs.
 
-The specification's source is `spec/Spec.lean`, a Verso document: prose with Lean code blocks, whose definitions the proofs in `formal/` use. There is no Markdown copy. `spec/build.sh` checks it and writes it as a web page, which the Pages workflow publishes at https://nakanoasaservice.github.io/uuid58/spec/. Link to that page, and give each section a `tag`, which is its anchor. A definition of type `Prop` in `Spec.lean` is a claim and needs a theorem in `formal/Proofs.lean`.
+The specification's source is `spec/Spec.lean`, a Verso document: prose with Lean code blocks, whose definitions the proofs in `formal/` use. `spec/SPEC.md` is a one-line pointer for old links, not a copy. `spec/build.sh` checks it and writes it as a web page, which the Pages workflow publishes at https://nakanoasaservice.github.io/uuid58/spec/. Link to that page, and give each section a `tag`, which is its anchor. A definition of type `Prop` in `Spec.lean` is a claim and needs a theorem in `formal/Proofs.lean`.
 
 ## Toolchain and verify commands
 
