@@ -3,12 +3,19 @@ on:
   pull_request:
     branches:
       - main
+  # Re-checks main after each merge. The ruleset does not require PR branches
+  # to be up to date, so two PRs that pass on their own can still break main
+  # together; this run catches that.
+  push:
+    branches:
+      - main
 
 permissions:
   contents: read
 
 jobs:
-  # Decides which jobs to run from the files the PR changes. Each job lives
+  # Decides which jobs to run from the files the PR (or the push to main)
+  # changes. Each job lives
   # in its own ci-<name>.yml, so a change to one of those (for example a
   # Dependabot bump of setup-java) runs only that job. Changes under spec/
   # run every language job. A change to this file selects no language job
@@ -32,6 +39,7 @@ jobs:
       nix: ${{ steps.filter.outputs.nix }}
       site: ${{ steps.filter.outputs.site }}
     permissions:
+      contents: read
       pull-requests: read
     steps:
       # Uses the API instead of actions/checkout so that this file pins no
@@ -40,10 +48,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
         run: |
           # Include both paths of a rename so moving a workflow or action out
           # of a watched path still verifies its lockfile entries.
-          files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[] | .filename, (.previous_filename // empty)')
+          jq_files='.filename, (.previous_filename // empty)'
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq ".[] | $jq_files")
+          else
+            files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$AFTER" --paginate --jq ".files[] | $jq_files")
+          fi
           echo "$files"
           if grep -qE '^\.github/workflows/|(^|/)action\.ya?ml$' <<< "$files"; then
             echo "actions_lock=true" >> "$GITHUB_OUTPUT"
@@ -155,7 +170,7 @@ jobs:
     uses: ./.github/workflows/ci-actions-lock.yml
 
   # The single required status check. Language jobs that were skipped
-  # because the PR does not touch them count as passing.
+  # because the PR (or push) does not touch them count as passing.
   check:
     needs: [changes, spec, js, go, python, rust, java, postgres, mysql, dotnet, ruby, dart, elixir, nix, site, actions-lock]
     if: always()
