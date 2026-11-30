@@ -221,3 +221,131 @@ theorem validByPattern : ValidByPattern := by
       · simpa [h, len, Except.isOk, Except.toBool] using letters
       · simp [h, len, Except.isOk, Except.toBool]
   · simp [isValid, decode, len, Except.isOk, Except.toBool]
+
+/-! Section 5: UUID strings. -/
+
+theorem hexValue_lt (ds : List HexDigit) : hexValue ds < 16 ^ ds.length := by
+  induction ds with
+  | nil => decide
+  | cons d ds ih =>
+    have h := Nat.mul_le_mul_right (16 ^ ds.length) (Nat.succ_le_of_lt d.isLt)
+    simp only [Nat.succ_mul] at h
+    simp only [hexValue, List.length_cons, Nat.pow_succ, Nat.mul_comm (16^ds.length) 16]
+    omega
+
+@[simp] theorem length_hexDigits (k n : Nat) : (hexDigits k n).length = k := by
+  induction k generalizing n with
+  | zero => rfl
+  | succ k ih => simp [hexDigits, ih]
+
+theorem hexValue_hexDigits (k n : Nat) (h : n < 16^k) : hexValue (hexDigits k n) = n := by
+  induction k generalizing n with
+  | zero => simp_all [hexDigits, hexValue, Nat.lt_one_iff]
+  | succ k ih =>
+    have p : 0 < 16^k := Nat.pow_pos (by decide)
+    have q : n / 16^k < 16 := (Nat.div_lt_iff_lt_mul p).2 (by simpa [Nat.pow_succ, Nat.mul_comm] using h)
+    simp only [hexDigits, hexValue, length_hexDigits, Nat.mod_eq_of_lt q, ih _ (Nat.mod_lt _ p)]
+    simpa [Nat.mul_comm] using Nat.div_add_mod n (16^k)
+
+/-- Digit `i` of `k` digits is the coefficient of `16^(k-1-i)`. -/
+theorem hexDigits_getElem (k n i : Nat) (h : i < (hexDigits k n).length) :
+    (hexDigits k n)[i].val = n / 16^(k-1-i) % 16 := by
+  induction k generalizing n i with
+  | zero => simp [hexDigits] at h
+  | succ k ih =>
+    cases i with
+    | zero => simp [hexDigits]
+    | succ i =>
+      have lt : i < k := by simpa [hexDigits] using h
+      have split : 16^k = 16^(k-1-i) * (16 * 16^i) := by
+        rw [← Nat.pow_succ', ← Nat.pow_add]; congr 1; omega
+      simp only [hexDigits, List.getElem_cons_succ, ih, Nat.add_sub_cancel]
+      rw [show k - (i + 1) = k - 1 - i by omega, split, Nat.mod_mul_right_div_self,
+        Nat.mod_mul_right_mod]
+
+theorem hexDigit_symbol : ∀ d : HexDigit, hexDigit? (hexSymbol d) = some d := by decide
+
+theorem parseHex_symbols (ds : List HexDigit) : parseHex (ds.map hexSymbol) = some ds := by
+  induction ds with
+  | nil => rfl
+  | cons d ds ih => simp [parseHex, hexDigit_symbol, ih]
+
+private theorem parseHex_digits {s : List Byte} {ds : List HexDigit} (h : parseHex s = some ds) :
+    ∀ b ∈ s, (hexDigit? b).isSome := by
+  induction s generalizing ds with
+  | nil => simp
+  | cons b bs ih =>
+    cases hd : hexDigit? b <;> cases hs : parseHex bs <;> simp_all [parseHex]
+
+/-- A list is the list of its elements, which reduces to a literal when the length is known. -/
+theorem explicit {α : Type} [Inhabited α] (s : List α) : s = (List.range s.length).map (s[·]!) := by
+  apply List.ext_getElem (by simp)
+  intro i h _
+  rw [List.getElem_map, List.getElem_range, getElem!_pos s i h]
+
+private theorem hyphenate_shape (f : Nat → Byte) :
+    let s := hyphenate ((List.range 32).map f)
+    s.length = 36 ∧ hyphenAt.all (fun i => s[i]? = some hyphen) = true ∧
+      unhyphenate s = (List.range 32).map f :=
+  ⟨rfl, rfl, rfl⟩
+
+private theorem unhyphenate_positions (f : Nat → Byte) :
+    unhyphenate ((List.range 36).map f) =
+      ((List.range 36).filter (fun i => !hyphenAt.contains i)).map f := rfl
+
+theorem parseUuid_hyphenate (p : List Byte) (len : p.length = 32) :
+    parseUuid (hyphenate p) = hexUuid p := by
+  obtain ⟨f, rfl⟩ : ∃ f, p = (List.range 32).map f := ⟨_, by have := explicit p; rwa [len] at this⟩
+  obtain ⟨size, marks, digits⟩ := hyphenate_shape f
+  simp only [parseUuid, size, marks, digits]
+  rfl
+
+theorem hexFits : HexFits := fun ds len => by
+  have bound := hexValue_lt ds
+  rwa [len] at bound
+
+theorem uuidRoundTrip : UuidRoundTrip := by
+  intro v
+  have fits : v.val < 16^32 := v.isLt
+  simp only [formatUuid, parseUuid_hyphenate _ (by simp : ((hexDigits 32 v.val).map hexSymbol).length = 32),
+    hexUuid, parseHex_symbols, hexValue_hexDigits _ _ fits]
+  exact congrArg Except.ok (Fin.ext (Nat.mod_eq_of_lt v.isLt))
+
+theorem hyphensOptional : HyphensOptional := by
+  intro p len
+  rw [parseUuid_hyphenate p len]
+  simp [parseUuid, len]
+
+set_option maxRecDepth 4096 in
+private theorem hex_ascii : ∀ b : Byte, 128 ≤ b.val → hexDigit? b = none := by decide
+
+private theorem hexUuid_rejects {s : List Byte} {b : Byte} (mem : b ∈ s) (bad : hexDigit? b = none) :
+    hexUuid s = .error .invalidCharacter := by
+  unfold hexUuid
+  cases h : parseHex s with
+  | none => rfl
+  | some ds => simpa [bad] using parseHex_digits h b mem
+
+theorem nonAsciiUuidRejected : NonAsciiUuidRejected := by
+  intro s ⟨b, mem, high⟩
+  have bad := hex_ascii b high
+  by_cases plain : s.length = 32
+  · right; simpa [parseUuid, plain] using hexUuid_rejects mem bad
+  · by_cases dashed : s.length = 36
+    · right
+      rw [parseUuid, ite_eq_right plain, ite_eq_left dashed]
+      split
+      · next marks =>
+        apply hexUuid_rejects _ bad
+        obtain ⟨i, hi, at_i⟩ := List.mem_iff_getElem.mp mem
+        have digit : ¬ i ∈ hyphenAt := fun at_mark => by
+          have := List.all_eq_true.mp marks i at_mark
+          simp [List.getElem?_eq_getElem hi, at_i, hyphen, Fin.ext_iff] at this
+          omega
+        rw [explicit s, dashed, unhyphenate_positions]
+        exact List.mem_map.mpr ⟨i, List.mem_filter.mpr ⟨List.mem_range.mpr (dashed ▸ hi),
+          by simpa using digit⟩, (getElem!_pos s i hi).trans at_i⟩
+      · rfl
+    · left; simp [parseUuid, plain, dashed]
+
+end Uuid58

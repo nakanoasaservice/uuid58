@@ -1,4 +1,5 @@
 import JsBytes
+import UuidTextScan
 import JsTextParse
 
 /-! JavaScript public UUID string APIs and the formatter's extracted byte writes. -/
@@ -71,6 +72,16 @@ def encodeStringSpec (s : List CodeUnit) : Except Error (List CodeUnit) :=
 
 def decodeStringSpec (s : List CodeUnit) : Except Error (List CodeUnit) :=
   (decode (s.map specByte)).map fun v => Text.canonical (Words.ofNat v.val)
+
+/-- The two string specifications, written with `parseUuid` and `formatUuid` of the specification. -/
+theorem encodeStringSpec_eq (s : List CodeUnit) :
+    encodeStringSpec s = (parseUuid (s.map specByte)).map fun v => (encode v).map toCodeUnit := by
+  rw [encodeStringSpec, ← Text.parse_spec]
+  cases Text.parse s <;> rfl
+
+theorem decodeStringSpec_eq (s : List CodeUnit) :
+    decodeStringSpec s = (decode (s.map specByte)).map fun v => (formatUuid v).map toCodeUnit := by
+  simp only [decodeStringSpec, Text.canonical_spec]
 
 theorem encodeStringSafe_correct (r : Rounding) (s : List CodeUnit) :
     encodeStringSafe r s = some (encodeStringSpec s) := by

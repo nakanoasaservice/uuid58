@@ -60,11 +60,11 @@ The source of this specification is [`Spec.lean`](Spec.lean), a file that
 reproduces every definition without change, in the order of the source. Do
 not edit `SPEC.md` by hand \(Section 8.3\).
 
-Sections 2, 3.1, 4, and 6 state their requirements twice: in prose and as
+Sections 2, 3.1, 4, 5, and 6 state their requirements twice: in prose and as
 Lean definitions. The two are meant to say the same thing. If they
 disagree, that is a defect of this document, and until it is corrected the
 Lean definition governs. Every other requirement, including all of Sections
-3.3, 4.1, and 5, is stated in prose only.
+3.3 and 4.1, is stated in prose only.
 
 The code blocks contain three kinds of statement:
 
@@ -410,6 +410,37 @@ MUST both be accepted, including mixed case within one string.
 The 32 hexadecimal digits, read left to right, are the 16 bytes of the UUID in
 big-endian order.
 
+```lean
+def lowerHex := bytes "0123456789abcdef"
+def upperHex := bytes "0123456789ABCDEF"
+
+/-- A hexadecimal digit value in `0..15`. -/
+abbrev HexDigit := Fin 16
+
+/-- The lowercase character that writes a digit. -/
+def hexSymbol (d : HexDigit) : Byte := lowerHex[d.val]!
+
+/-- The digit that a character writes in either case, or `none` if it is not
+a hexadecimal digit. -/
+def hexDigit? (b : Byte) : Option HexDigit :=
+  let i := min (lowerHex.idxOf b) (upperHex.idxOf b)
+  if h : i < 16 then some ⟨i, h⟩ else none
+
+/-- The digits of a string, or `none` if a character is not a hexadecimal
+digit. -/
+def parseHex : List Byte → Option (List HexDigit)
+  | [] => some []
+  | b :: bs => do return (← hexDigit? b) :: (← parseHex bs)
+
+/-- The value of a hexadecimal digit sequence, most significant digit first. -/
+def hexValue : List HexDigit → Nat
+  | [] => 0
+  | d :: ds => d.val * 16^ds.length + hexValue ds
+
+example : (bytes "09afAF").map hexDigit? = [some 0, some 9, some 10, some 15, some 10, some 15] := by decide
+example : (bytes "gG-").map hexDigit? = [none, none, none] := by decide
+```
+
 Other notations, such as braces \(`{...}`\), the `urn:uuid:` prefix, or
 surrounding whitespace, MUST be rejected. An implementation MAY offer a
 separate, clearly named function that accepts them.
@@ -422,9 +453,54 @@ Parsing a UUID string MUST perform the following checks in this order:
    `invalid_character`. This includes a hyphen in the wrong position and, for
    a 36-character input, a missing hyphen.
 
+```lean
+/-- `U+002D`. -/
+def hyphen : Byte := 0x2D
+
+/-- The positions of the hyphens in the hyphenated form. -/
+def hyphenAt : List Nat := [8, 13, 18, 23]
+
+/-- A 36-character string without the characters at `hyphenAt`. -/
+def unhyphenate (s : List Byte) : List Byte :=
+  s.take 8 ++ (s.drop 9).take 4 ++ (s.drop 14).take 4 ++ (s.drop 19).take 4 ++ s.drop 24
+
+/-- The value of a string of 32 hexadecimal digits. `Fin.ofNat` reduces a
+number modulo `2^128`, which leaves the value of 32 digits unchanged. -/
+def hexUuid (s : List Byte) : Except Error UUID :=
+  match parseHex s with
+  | none => .error .invalidCharacter
+  | some ds => .ok (Fin.ofNat _ (hexValue ds))
+
+def parseUuid (s : List Byte) : Except Error UUID :=
+  if s.length = 32 then hexUuid s
+  else if s.length = 36 then
+    if hyphenAt.all (fun i => s[i]? = some hyphen) then hexUuid (unhyphenate s)
+    else .error .invalidCharacter
+  else .error .invalidLength
+
+/-- Claim: 32 hexadecimal digits have a value below `2^128`. -/
+def HexFits : Prop :=
+  ∀ ds : List HexDigit, ds.length = 32 → hexValue ds < 2^128
+
+example : parseUuid (bytes "f4b247fd-1f87-45d4-aa06-1c6fc0a8dfaf") = .ok 0xf4b247fd1f8745d4aa061c6fc0a8dfaf := by decide
+example : parseUuid (bytes "f4b247fd1f8745d4aa061c6fc0a8dfaf") = .ok 0xf4b247fd1f8745d4aa061c6fc0a8dfaf := by decide
+example : parseUuid (bytes "F4B247FD-1f87-45D4-aa06-1C6FC0A8DFAF") = .ok 0xf4b247fd1f8745d4aa061c6fc0a8dfaf := by decide
+example : parseUuid (bytes "{f4b247fd-1f87-45d4-aa06-1c6fc0a8dfaf}") = .error .invalidLength := by decide
+example : parseUuid (bytes "urn:uuid:f4b247fd-1f87-45d4-aa06-1c6fc0a8dfaf") = .error .invalidLength := by decide
+example : parseUuid (bytes "f4b247f-d1f87-45d4-aa06-1c6fc0a8dfaf") = .error .invalidCharacter := by decide
+example : parseUuid (bytes "f4b247fd1f8745d4aa061c6fc0a8dfaf0000") = .error .invalidCharacter := by decide
+```
+
 Section 4.1 applies here too: length is measured the same way, and for input
 that contains a non-ASCII character, an implementation MAY report either
 `invalid_length` or `invalid_character`.
+
+```lean
+/-- Claim: input with a byte `0x80` or above fails with one of the two kinds. -/
+def NonAsciiUuidRejected : Prop :=
+  ∀ s : List Byte, (∃ b ∈ s, 128 ≤ b.val) →
+    parseUuid s = .error .invalidLength ∨ parseUuid s = .error .invalidCharacter
+```
 
 > **Note \(non-normative\).** Standard-library UUID and integer parsers are
 > usually more lenient than this section allows, so an implementation should
@@ -444,6 +520,35 @@ form in lowercase:
 
 ```
 f4b247fd-1f87-45d4-aa06-1c6fc0a8dfaf
+```
+
+```lean
+/-- The `k` least significant hexadecimal digits of `n`, most significant
+first, including leading zero digits. -/
+def hexDigits : Nat → Nat → List HexDigit
+  | 0, _ => []
+  | k+1, n => ⟨n / 16^k % 16, Nat.mod_lt _ (by decide)⟩ :: hexDigits k (n % 16^k)
+
+/-- A 32-character string with a hyphen inserted at each position in
+`hyphenAt`. -/
+def hyphenate (p : List Byte) : List Byte :=
+  p.take 8 ++ hyphen :: (p.drop 8).take 4 ++ hyphen :: (p.drop 12).take 4 ++
+    hyphen :: (p.drop 16).take 4 ++ hyphen :: p.drop 20
+
+def formatUuid (v : UUID) : List Byte :=
+  hyphenate ((hexDigits 32 v.val).map hexSymbol)
+
+example : formatUuid 0xf4b247fd1f8745d4aa061c6fc0a8dfaf = bytes "f4b247fd-1f87-45d4-aa06-1c6fc0a8dfaf" := by decide
+example : formatUuid 0x00000000000000000000000000000001 = bytes "00000000-0000-0000-0000-000000000001" := by decide
+
+/-- Claim: parsing the produced form returns the value that was formatted. -/
+def UuidRoundTrip : Prop :=
+  ∀ v : UUID, parseUuid (formatUuid v) = .ok v
+
+/-- Claim: the plain and the hyphenated form of the same digits have the same
+result. -/
+def HyphensOptional : Prop :=
+  ∀ p : List Byte, p.length = 32 → parseUuid (hyphenate p) = parseUuid p
 ```
 
 ## 6\. Validation
@@ -609,8 +714,8 @@ python3 spec/generate_vectors.py --check  # fail if vectors.json is stale
 ```
 
 The [formal check](../formal/README.md) also runs the `roundtrip`,
-`encode.valid`, and `decode.invalid` vectors through the definitions of this
-document.
+`encode.valid`, `encode.invalid`, and `decode.invalid` vectors through the
+definitions of this document.
 
 ### 8.3\. Regenerating this document
 

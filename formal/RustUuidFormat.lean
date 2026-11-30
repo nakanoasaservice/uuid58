@@ -196,6 +196,19 @@ theorem format_uuid_correct (v : Std.U128) (buf : Array Std.U8 36#usize) :
   rw [converted, bind_ok, spec_ok]
   exact ⟨written, rfl⟩
 
+/-- The formatter writes what `formatUuid` of the specification produces. -/
+theorem format_uuid_spec (v : Std.U128) (buf : Array Std.U8 36#usize) :
+    format_uuid v buf ⦃ text out =>
+      out.val.map toByte = Uuid58.formatUuid v.bv.toFin ∧ text = out.to_slice ⦄ := by
+  apply spec_mono (format_uuid_correct v buf)
+  rintro ⟨text, out⟩ ⟨written, view⟩
+  refine ⟨?_, view⟩
+  have units := (canonical_units (Words.ofNat v.val)).trans (Text.canonical_spec v.bv.toFin)
+  have distinct : ∀ a b : Uuid58.Byte, toCodeUnit a = toCodeUnit b → a = b :=
+    fun a b h => Fin.ext (show a.val = b.val from congrArg (fun u : CodeUnit => u.val) h)
+  rw [written]
+  exact (List.map_inj_right distinct).mp units
+
 /-- Aeneas represents `&str` by its underlying byte slice. -/
 def strAsBytes : core.convert.AsRef Str (Slice Std.U8) where
   as_ref text := ok text

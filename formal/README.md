@@ -9,26 +9,28 @@ Its decoder evaluates the positional polynomial using natural numbers.
 The JavaScript model measures strings in UTF-16 code units. [Specification](../spec/SPEC.md)
 
 The specification is itself a Lean file, [spec/Spec.lean](../spec/Spec.lean). Its
-definitions for sections 2–4 and 6 are the ones these proofs use, and
+definitions for sections 2–6 are the ones these proofs use, and
 `spec/SPEC.md` is generated from that file, so the published text shows the
-definitions that Lean checks. Section 5 is specified in prose. Its Lean model is
-the [UUID text specification](UuidText.lean).
+definitions that Lean checks. The specification defines section 5 on bytes. The
+proofs about UUID strings use a [model on UTF-16 code units](UuidText.lean), which
+Lean proves equal to the specification's parser and formatter.
 
 | What is checked | Lean source |
 | --- | --- |
 | Every UUID has 22 alphabet bytes. Both round trips hold, encoding is injective, and unsigned bytewise order agrees with numeric order. | [Specification](../spec/Spec.lean), [proofs](Proofs.lean) |
-| Every claim stated in the specification has a proof: the shape of an encoding, both round trips, order, the range check as a comparison with `MAX_UUID58`, the rejection of non-ASCII input and validation by pattern. | [Proofs](Proofs.lean), [audit](Audit.lean) |
+| Every claim stated in the specification has a proof: the shape of an encoding, both round trips, order, the range check as a comparison with `MAX_UUID58`, the rejection of non-ASCII input, validation by pattern, the UUID string round trip and the equal results of the plain and hyphenated forms. | [Proofs](Proofs.lean), [audit](Audit.lean) |
+| The UUID string model used below returns what section 5 of the specification defines. Its parser maps every UTF-16 code-unit sequence, and every byte sequence, to the specified value or error. Its canonical text is the specified produced form. The Rust parser and formatter theorems and the JavaScript string results are also stated with `parseUuid` and `formatUuid` of the specification. | [Agreement with the specification](UuidTextScan.lean), [Rust parser](RustUuidText.lean), [Rust formatter](RustUuidFormat.lean), [JavaScript strings](JsText.lean) |
 | The 2 + 10 + 10 digit split and its inverse preserve the value. | [Chunk arithmetic](Chunk.lean) |
 | For every `u128` and every initial 22-byte buffer, the Rust encoder writes those exact bytes. The digit table classifies every possible byte and the symbol table holds the alphabet. | [Encoder](RustEncode.lean), [tables](RustTables.lean) |
 | For every byte slice, Rust decoding returns the specified value or the specified first error. `is_valid` agrees with successful decoding. | [Decoder](RustDecode.lean) |
-| For every byte slice, Rust `parse_uuid_str` accepts exactly the two specified UUID spellings, returns their big-endian `u128` value and checks byte length before characters. | [Byte-oriented UUID text specification](UuidTextScan.lean), [Rust parser](RustUuidText.lean) |
+| For every byte slice, Rust `parse_uuid_str` accepts exactly the two specified UUID spellings, returns their big-endian `u128` value and checks byte length before characters. | [byte-oriented UUID text model](UuidTextScan.lean), [Rust parser](RustUuidText.lean) |
 | For every `u128` and every initial 36-byte buffer, Rust `format_uuid` writes the lowercase hyphenated UUID and returns those same bytes as a string. Passing it to `parse_uuid_str` recovers the original value. | [Big-endian byte and nibble layout](RustUuidLayout.lean), [formatter and round trip](RustUuidFormat.lean) |
 | For every input byte slice and every initial 36-byte buffer, Rust `decode_to_uuid_buf` writes and returns the canonical UUID on success. On failure it returns the first decoding error and preserves all 36 bytes. | [Public decoder and output buffer](RustUuidFormat.lean) |
 | For every four unsigned 32-bit words, the JavaScript encoder produces the specified 22 ASCII characters, including leading zero digits. | [Number rounding](JsNumber.lean), [encoder](JsEncode.lean) |
 | For every UTF-16 code-unit sequence, the JavaScript decoder returns the four specified big-endian words or the specified error kind. Encoding and decoding returns the original four words. | [Decoder and round trip](JsDecode.lean) |
 | For every UTF-16 code-unit sequence, JavaScript's `isUuid58` returns true exactly when `decodeWords` succeeds. | [Validator](JsValidate.lean) |
 | The JavaScript byte APIs encode and decode 16 bytes in big-endian order. Both round trips hold. The safe APIs return the specified error kind and the ordinary APIs throw it. | [Byte specification](Bytes.lean), [JavaScript byte API](JsBytes.lean) |
-| The JavaScript string APIs accept plain or hyphenated UUIDs with any mix of ASCII hex letter cases. A UUID round trip produces lowercase hyphenated text, and a Base58 round trip preserves the input exactly. The safe and throwing APIs report the specified first error kind. | [UUID text specification](UuidText.lean), [parser](JsTextParse.lean), [formatter and public APIs](JsText.lean) |
+| The JavaScript string APIs accept plain or hyphenated UUIDs with any mix of ASCII hex letter cases. A UUID round trip produces lowercase hyphenated text, and a Base58 round trip preserves the input exactly. The safe and throwing APIs report the specified first error kind. | [UUID text model](UuidText.lean), [parser](JsTextParse.lean), [formatter and public APIs](JsText.lean) |
 | After a successful Web Crypto fill, JavaScript's `uuid58()` sets the UUIDv4 version and variant and preserves the other 122 bits. Its 22-character result passes `isUuid58` and `uuid58Decode` returns that UUID in canonical form. | [UUIDv4 generator](JsGenerate.lean) |
 
 The script runs Charon on the crate's actual source and translates the reachable
@@ -45,7 +47,7 @@ The Rust guarantee covers the numeric core, UUID text parser, UUID text formatte
 and public `decode_to_uuid_buf` function shared by the crate's feature configurations.
 Extraction uses the crate without optional features on the host target. Its trust
 boundary includes the agreement between the prose of the specification and the Lean
-definitions beside it, and for section 5 between the prose and its Lean model. It also
+definitions beside it. It also
 includes Lean's kernel and libraries, rustc, Charon, Aeneas and its Rust library models.
 The extraction models Rust functions before machine-code generation. Runtime
 conformance tests also exercise the public buffer and allocation wrappers.
@@ -62,14 +64,14 @@ the alphabet, so one comparison reports that error before the range check.
 [Encoder proof](RustEncode.lean) · [Decoder proof](RustDecode.lean)
 
 The Rust parser proof follows the reads of the 16 bytes of a UUID, two table lookups
-each. It widens each byte to one code unit in the shared UUID text specification,
+each. It widens each byte to one code unit in the shared UUID text model,
 preserving byte length even for ill-formed UTF-8. Lean checks all 256 entries of the
 hexadecimal table and proves that reading the digits two at a time gives the value of
 reading them one at a time. The OR of the 16 byte values exceeds 255 exactly when a
 character is not a hexadecimal digit. The four separator checks and the 32 digit
 positions are those of the specification, and the two halves join into the value of
 its four big-endian words.
-[Parser source](../rust/src/lib.rs) · [UUID text specification](UuidText.lean)
+[Parser source](../rust/src/lib.rs) · [UUID text model](UuidText.lean)
 
 The Rust formatter proof follows each big-endian byte through the table of its two
 lowercase digits. Lean derives all 256 entries from the 16 digits. It verifies every
