@@ -2,7 +2,7 @@
 
 Lean checks the numeric codec against sections 2–4, the Rust UUID text parser and
 formatter and the JavaScript UUID string APIs against section 5, and the
-Rust and JavaScript validators against section 6 of specification 1.1.0.
+Rust and JavaScript validators against section 6 of specification 1.1.1.
 The numeric specification treats a UUID as an unsigned integer below `2^128`
 and reads Base58 text as bytes, one of the length units allowed by section 4.1.
 Its decoder evaluates the positional polynomial using natural numbers.

@@ -15,7 +15,7 @@ f4b247fd-1f87-45d4-aa06-1c6fc0a8dfaf  ⇄  XDY9dmBbcMBXqcRvYw8xJ2
 - **Sortable**: sorting uuid58 strings bytewise sorts the UUIDs numerically,
   so UUIDv7 IDs stay time-ordered.
 - **Stable spec, well tested**: implements
-  [uuid58 spec 1.1.0](https://nakanoasaservice.github.io/uuid58/spec/)
+  [uuid58 spec 1.1.1](https://nakanoasaservice.github.io/uuid58/spec/)
   and passes its 200+ shared
   [test vectors](https://github.com/nakanoasaservice/uuid58/blob/main/spec/vectors.json),
   so output matches every other language.
@@ -148,7 +148,7 @@ hyphens, and surrounding whitespace or newlines.
 ## Compatibility
 
 This gem implements
-[uuid58 spec 1.1.0](https://nakanoasaservice.github.io/uuid58/spec/)
+[uuid58 spec 1.1.1](https://nakanoasaservice.github.io/uuid58/spec/)
 and passes every case in
 [`spec/vectors.json`](https://github.com/nakanoasaservice/uuid58/blob/main/spec/vectors.json)
 in CI. A string encoded here decodes to the same UUID with every other

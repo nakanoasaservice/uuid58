@@ -1,5 +1,5 @@
 -- uuid58 for PostgreSQL: https://github.com/nakanoasaservice/uuid58
--- Implements uuid58 specification 1.1.0. MIT License.
+-- Implements uuid58 specification 1.1.1. MIT License.
 --
 -- Plain SQL and PL/pgSQL functions; no extension needed. Requires
 -- PostgreSQL 14 or later. Run this file in the schema you want the functions

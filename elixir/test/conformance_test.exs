@@ -13,7 +13,7 @@ defmodule Uuid58.ConformanceTest do
   @bangers [&Uuid58.decode!/1, &Uuid58.decode_bytes!/1, &Uuid58.decode_integer!/1]
 
   test "metadata" do
-    assert @vectors["spec_version"] == "1.1.0"
+    assert @vectors["spec_version"] == "1.1.1"
     assert @vectors["alphabet"] == Uuid58.alphabet()
 
     max =

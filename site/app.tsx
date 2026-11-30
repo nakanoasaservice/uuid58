@@ -137,7 +137,7 @@ const faqs: {
   {
     question: "Will the format change?",
     answer:
-      "No. Spec 1.1.0 fixes the alphabet, the padding, and the accepted inputs. Any change that would alter an encoded string needs a new major version of the spec, and every implementation is tested against the same versioned test vectors.",
+      "No. Spec 1.1.1 fixes the alphabet, the padding, and the accepted inputs. Any change that would alter an encoded string needs a new major version of the spec, and every implementation is tested against the same versioned test vectors.",
   },
   {
     question: "Does it work with UUIDv7?",

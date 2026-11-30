@@ -1,5 +1,5 @@
 -- uuid58 for MySQL and MariaDB: https://github.com/nakanoasaservice/uuid58
--- Implements uuid58 specification 1.1.0. MIT License.
+-- Implements uuid58 specification 1.1.1. MIT License.
 --
 -- Stored functions in one file; no extension needed. Requires MySQL 8.4 or
 -- later, or MariaDB 10.11 or later. Run it in the database you want the

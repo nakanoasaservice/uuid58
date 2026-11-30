@@ -43,7 +43,7 @@ private def kind : Uuid58.Error → String
   | .overflow => "overflow"
 
 private def checkVectors (json : Json) : Except String Nat := do
-  unless (← field json "spec_version") = "1.1.0" do throw "spec version mismatch"
+  unless (← field json "spec_version") = "1.1.1" do throw "spec version mismatch"
   unless bytes (← field json "alphabet") = alphabet do throw "alphabet mismatch"
   let pairs ← json.getObjValAs? (Array Json) "roundtrip"
   let extra ← (← json.getObjVal? "encode").getObjValAs? (Array Json) "valid"

@@ -83,7 +83,7 @@ BEGIN
   -- must fail here instead of running no cases and passing.
   IF @vectors IS NULL
      OR IFNULL(JSON_VALID(@vectors), 0) <> 1
-     OR IFNULL(JSON_UNQUOTE(JSON_EXTRACT(@vectors, '$.spec_version')), '') <> '1.1.0'
+     OR IFNULL(JSON_UNQUOTE(JSON_EXTRACT(@vectors, '$.spec_version')), '') <> '1.1.1'
      OR IFNULL(JSON_LENGTH(@vectors, '$.roundtrip'), 0) = 0
      OR IFNULL(JSON_LENGTH(@vectors, '$.encode.valid'), 0) = 0
      OR IFNULL(JSON_LENGTH(@vectors, '$.encode.invalid'), 0) = 0
