@@ -61,8 +61,8 @@ const features = [
     body: "Lean proofs show that conversion is lossless, always 22 characters, and order-preserving for every UUID. They also check the Rust and JavaScript libraries against the spec on every input. Every library passes over 200 shared test vectors.",
   },
   {
-    title: "A stable, strict specification",
-    body: "The specification defines the format and validation rules, with a stable encoding throughout 1.x. Use it with shared test vectors to build and verify your own implementation, including with AI.",
+    title: "A specification checked by Lean",
+    body: "The spec is a Lean file: each rule is stated in prose and as a Lean definition, and Lean checks every example, so nothing is left to interpretation. The encoding is stable throughout 1.x. Give the spec and its test vectors to an AI to build your own implementation.",
   },
 ];
 
