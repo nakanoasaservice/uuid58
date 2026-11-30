@@ -8,6 +8,8 @@ Write issues, pull requests, and commit messages in English.
 
 One implementation per directory, all checked against `spec/vectors.json`. `site/` is the website (it builds against `js/` and reads `spec/`). `formal/` holds the Lean proofs.
 
+The specification's source is `spec/Spec.lean`, a Lean file whose comments are the prose and whose definitions the proofs in `formal/` use. `spec/SPEC.md` is generated from it: edit `Spec.lean`, run `spec/render.sh` and commit both. A definition of type `Prop` in `Spec.lean` is a claim and needs a theorem in `formal/Proofs.lean`.
+
 ## Toolchain and verify commands
 
 Toolchain majors are selected in each directory's `mise.toml`. For JavaScript, `package.json` pins development Node.js in `devEngines.runtime` and pnpm in `packageManager`; Vite+ reads those pins. Run the commands from that directory; they mirror `.github/workflows/ci-<name>.yml`.
@@ -27,7 +29,7 @@ Toolchain majors are selected in each directory's `mise.toml`. For JavaScript, `
 | `postgres/` | PostgreSQL 14 and 18 | `psql -v ON_ERROR_STOP=1 -f test.sql` |
 | `mysql/` | MySQL 8.4 and 26, MariaDB 10.11 and 12 | `./test.sh` |
 | `/` (Nix) | Nix with flakes | `nix flake check -L` |
-| `spec/`, `formal/` | Python 3, Lean + Aeneas (`formal/lean-toolchain`, `formal/aeneas-version`) | `python3 spec/generate_vectors.py --check`, `formal/check.sh` |
+| `spec/`, `formal/` | Python 3, Lean + Aeneas (`formal/lean-toolchain`, `formal/aeneas-version`) | `python3 spec/generate_vectors.py --check`, `spec/render.sh --check`, `formal/check.sh`, `lake build :literateHtml` (in `formal/`) |
 
 ## CI
 
@@ -49,6 +51,7 @@ Not managed by Dependabot (update by hand, together):
 - Maven in `java/.mvn/wrapper/maven-wrapper.properties`: keep it in step with `java/mise.toml`.
 - JUnit majors in `java/pom.xml`: JUnit 6 requires Java 17, and the library targets Java 8.
 - Toolchain versions in `mise.toml` files, CI matrices, and `formal/lean-toolchain` / `formal/aeneas-version` (with the SHA-256 sums in `ci-spec.yml`).
+- Verso in `formal/lakefile.toml`: its tag is the Lean version in `formal/lean-toolchain`. Change both together and refresh `formal/lake-manifest.json` with `lake update`.
 
 ## Deploys and releases
 

@@ -49,3 +49,7 @@ jobs:
 
       - name: Prove the specification and the Rust and JavaScript codecs
         run: formal/check.sh
+
+      - name: Render the specification and its proofs with Verso
+        working-directory: formal
+        run: lake build :literateHtml

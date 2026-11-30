@@ -115,9 +115,10 @@ proves that the JavaScript library's public functions and the Rust library's
 numeric codec, validator, UUID text parser, and UUID text formatter follow
 the spec for every input. Rust's `decode_to_uuid_buf` writes and returns the
 canonical UUID on success and preserves the caller's buffer on error. The
-proofs are rechecked against the current source on every change. The other
-libraries are checked with the shared test vectors. See
-[formal/](formal/) for proof scope and trust assumptions.
+proofs are rechecked against the current source on every change. The spec
+is itself a [Lean file](spec/Spec.lean), so the definitions in its text are
+the ones the proofs use. The other libraries are checked with the shared test
+vectors. See [formal/](formal/) for proof scope and trust assumptions.
 
 </details>
 

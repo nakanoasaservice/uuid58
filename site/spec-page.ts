@@ -42,7 +42,7 @@ async function render(): Promise<string> {
   const markdown = readFileSync(SPEC_PATH, "utf8");
   const highlighter = await createHighlighter({
     themes: ["github-light", "github-dark"],
-    langs: ["jsonc", "bash", "python"],
+    langs: ["lean"],
   });
   const loaded = new Set(highlighter.getLoadedLanguages());
 

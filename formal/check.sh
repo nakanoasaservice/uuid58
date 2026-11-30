@@ -12,6 +12,7 @@ if [[ "$("$aeneas/aeneas" -version)" != "aeneas $(cat aeneas-version)" ]] ||
 fi
 # Resolve elan's selected toolchain before changing directories.
 lean_bin="$(lean --print-prefix)/bin"
+../spec/render.sh --check
 rust_nightly=$(python3 -c 'import sys, tomllib; print(tomllib.load(open(sys.argv[1], "rb"))["toolchain"]["channel"])' "$aeneas/rust-toolchain")
 export RUSTUP_TOOLCHAIN="$rust_nightly"
 if ! rustup run "$rust_nightly" rustc --version >/dev/null 2>&1; then
@@ -48,7 +49,8 @@ python3 -B extract_js_text.py ../js/src > "$build/JsTextExtracted.lean"
 "${check[@]}" -o "$build/JsNumber.olean" JsNumber.lean
 (cd "$build" && "${check[@]}" -o JsExtracted.olean JsExtracted.lean)
 (cd "$build" && "${check[@]}" -o JsTextExtracted.olean JsTextExtracted.lean)
-for module in Spec Proofs Bytes Chunk RustTables RustEncode RustDecode JsEncode JsDecode JsValidate JsBytes UuidText UuidTextScan RustUuidText RustUuidLayout RustUuidFormat JsTextParse JsText JsGenerate; do
+(cd ../spec && "${check[@]}" -o "$build/Spec.olean" Spec.lean)
+for module in Proofs Bytes Chunk RustTables RustEncode RustDecode JsEncode JsDecode JsValidate JsBytes UuidText UuidTextScan RustUuidText RustUuidLayout RustUuidFormat JsTextParse JsText JsGenerate; do
   "${check[@]}" -o "$build/$module.olean" "$module.lean"
 done
 "${check[@]}" Audit.lean

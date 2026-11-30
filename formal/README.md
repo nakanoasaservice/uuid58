@@ -8,9 +8,16 @@ and reads Base58 text as bytes, one of the length units allowed by section 4.1.
 Its decoder evaluates the positional polynomial using natural numbers.
 The JavaScript model measures strings in UTF-16 code units. [Specification](../spec/SPEC.md)
 
+The specification is itself a Lean file, [spec/Spec.lean](../spec/Spec.lean). Its
+definitions for sections 2–4 and 6 are the ones these proofs use, and
+`spec/SPEC.md` is generated from that file, so the published text shows the
+definitions that Lean checks. Section 5 is specified in prose. Its Lean model is
+the [UUID text specification](UuidText.lean).
+
 | What is checked | Lean source |
 | --- | --- |
-| Every UUID has 22 alphabet bytes. Both round trips hold, encoding is injective, and unsigned bytewise order agrees with numeric order. | [Spec](Spec.lean), [proofs](Proofs.lean) |
+| Every UUID has 22 alphabet bytes. Both round trips hold, encoding is injective, and unsigned bytewise order agrees with numeric order. | [Specification](../spec/Spec.lean), [proofs](Proofs.lean) |
+| Every claim stated in the specification has a proof: the shape of an encoding, both round trips, order, the range check as a comparison with `MAX_UUID58`, the rejection of non-ASCII input and validation by pattern. | [Proofs](Proofs.lean), [audit](Audit.lean) |
 | The 2 + 10 + 10 digit split and its inverse preserve the value. | [Chunk arithmetic](Chunk.lean) |
 | For every `u128` and every initial 22-byte buffer, the Rust encoder writes those exact bytes. The digit table classifies every possible byte and the symbol table holds the alphabet. | [Encoder](RustEncode.lean), [tables](RustTables.lean) |
 | For every byte slice, Rust decoding returns the specified value or the specified first error. `is_valid` agrees with successful decoding. | [Decoder](RustDecode.lean) |
@@ -31,12 +38,15 @@ The proofs for public functions that accept `AsRef<[u8]>` assume that the caller
 `AsRef` implementation returns its input slice successfully. [Audit.lean](Audit.lean)
 also composes the extracted encoder and decoder and checks the transitive axioms
 of the main theorems against Lean's `propext`, `Classical.choice` and `Quot.sound`.
+It finds every claim in the specification, a definition of type `Prop`, and fails
+unless a theorem proves it from those axioms.
 
 The Rust guarantee covers the numeric core, UUID text parser, UUID text formatter
 and public `decode_to_uuid_buf` function shared by the crate's feature configurations.
 Extraction uses the crate without optional features on the host target. Its trust
-boundary includes the correspondence between the written and formal specifications,
-Lean's kernel and libraries, rustc, Charon, Aeneas and its Rust library models.
+boundary includes the agreement between the prose of the specification and the Lean
+definitions beside it, and for section 5 between the prose and its Lean model. It also
+includes Lean's kernel and libraries, rustc, Charon, Aeneas and its Rust library models.
 The extraction models Rust functions before machine-code generation. Runtime
 conformance tests also exercise the public buffer and allocation wrappers.
 
@@ -147,10 +157,26 @@ AENEAS_DIR=/path/to/extracted/aeneas formal/check.sh
 ```
 
 The first run installs the release's Rust nightly if needed and builds the pinned
-Lean dependencies in the Aeneas directory. Every run regenerates the Rust and
+Lean dependencies in the Aeneas directory. Every run checks that `spec/SPEC.md` matches
+`spec/Spec.lean`, regenerates the Rust and
 JavaScript models in a fresh temporary directory, checks the proofs and runs the applicable shared
 vectors (round trips, alternative UUID spellings, invalid UUID strings and invalid Base58 inputs).
 The [CI workflow](../.github/workflows/ci-spec.yml) fetches the required mathlib
 modules from mathlib's official build cache for the pinned dependency versions.
 Lake builds any missing modules from source. The workflow also includes the
 Linux setup and archive checksums.
+
+## Render the specification
+
+[Verso](https://verso.lean-lang.org) renders `spec/Spec.lean` and `Proofs.lean` as a
+website. Each name in the code links to its definition and shows its type.
+
+```sh
+cd formal && lake query :literateHtml
+```
+
+The command prints the output directory. The first run downloads and builds Verso.
+Lake is used for this only: `check.sh` and `spec/render.sh` call Lean directly.
+The comments of `spec/Spec.lean` are written in Verso markup, which Lean itself
+checks and converts to Markdown for `spec/SPEC.md`, so the specification does not
+depend on the Verso package. [Display settings](literate.toml)

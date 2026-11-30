@@ -43,3 +43,26 @@ run_cmd do
     for axiomName in ← collectAxioms decl do
       unless allowed.contains axiomName do
         throwError "{decl} depends on unexpected axiom {axiomName}"
+
+-- Every claim of the specification, a definition of type `Prop` in `Spec.lean`,
+-- is the statement of a theorem that depends on the same axioms only.
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let some spec := env.getModuleIdx? `Spec | throwError "The specification is not imported."
+  let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+  let proofs : NameMap Name := env.constants.map₁.fold (init := {}) fun found thm info =>
+    match info, info.type with
+    | .thmInfo _, .const claim _ => found.insert claim thm
+    | _, _ => found
+  let mut claims : Nat := 0
+  for (claim, info) in env.constants.map₁ do
+    unless env.getModuleIdxFor? claim == some spec && info.type.isProp && info.hasValue do continue
+    let some proof := proofs.find? claim | throwError "The specification's claim {claim} has no proof."
+    for axiomName in ← collectAxioms proof do
+      unless allowed.contains axiomName do
+        throwError "{proof} depends on unexpected axiom {axiomName}"
+    claims := claims + 1
+  if claims == 0 then throwError "The specification states no claims."
+  logInfo m!"Checked the proofs of {claims} claims of the specification."
+

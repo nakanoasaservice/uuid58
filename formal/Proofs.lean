@@ -145,4 +145,79 @@ theorem encode_order (u v : UUID) : encode u < encode v ↔ u < v := by
 
 theorem max_encoding : encode ⟨2^128-1, by decide⟩ = bytes "YcVfxkQb6JRzqk5kF2tNLv" := by decide
 
-end Uuid58
+/-! The claims of the specification, each proved under the name of its statement. -/
+
+private theorem mem_alphabet_iff (b : Byte) : b ∈ alphabet ↔ (digit? b).isSome := by
+  have len : alphabet.length = 58 := by decide
+  rw [← List.idxOf_lt_length_iff, len]
+  unfold digit?
+  by_cases h : alphabet.idxOf b < 58 <;> simp [h]
+
+private theorem parse_isSome (s : List Byte) : (parse s).isSome ↔ ∀ b ∈ s, b ∈ alphabet := by
+  induction s with
+  | nil => simp [parse]
+  | cons b bs ih =>
+    rw [List.forall_mem_cons, ← ih, mem_alphabet_iff]
+    cases hd : digit? b <;> cases hs : parse bs <;> simp [parse, hd, hs]
+
+set_option maxRecDepth 4096 in
+private theorem alphabet_ascii : ∀ a ∈ alphabet, a.val < 128 := by decide
+
+private theorem decode_digits {s : List Byte} {ds : List Digit} (len : s.length = 22)
+    (hp : parse s = some ds) :
+    decode s = if h : value ds < 2^128 then .ok ⟨value ds, h⟩ else .error .overflow := by
+  simp [decode, len, hp]
+
+private theorem overflow_iff {s : List Byte} {ds : List Digit} (len : s.length = 22)
+    (hp : parse s = some ds) : decode s = .error .overflow ↔ maxUuid58 < s := by
+  have max : (2^128 - 1 : Nat) < 58^22 := by decide
+  have shape : ds.length = 22 := by simpa [← map_parse hp] using len
+  have order := value_order (digits 22 (2^128 - 1)) ds (by simp [shape])
+  rw [value_digits _ _ max, map_parse hp] at order
+  have top : (digits 22 (2^128 - 1)).map symbol = maxUuid58 := max_encoding
+  rw [top] at order
+  rw [order, decode_digits len hp]
+  by_cases h : value ds < 2^128 <;> simp [h] <;> omega
+
+theorem encodingShape : EncodingShape :=
+  fun v => ⟨encode_length v, fun _ h => encode_alphabet v h⟩
+
+theorem orderPreserved : OrderPreserved := encode_order
+
+theorem roundTrip : RoundTrip := decode_encode
+
+theorem canonical : Canonical := fun _ _ h => encode_decode h
+
+theorem rangeByOrder : RangeByOrder := by
+  intro s len letters
+  obtain ⟨ds, hp⟩ := Option.isSome_iff_exists.mp ((parse_isSome s).mpr letters)
+  exact overflow_iff len hp
+
+theorem nonAsciiRejected : NonAsciiRejected := by
+  intro s ⟨b, mem, high⟩
+  by_cases len : s.length = 22
+  · right
+    cases hp : parse s with
+    | none => simp [decode, len, hp]
+    | some ds =>
+      have := alphabet_ascii b ((parse_isSome s).mp (by simp [hp]) b mem)
+      omega
+  · left; simp [decode, len]
+
+theorem validByPattern : ValidByPattern := by
+  intro s
+  by_cases len : s.length = 22
+  · cases hp : parse s with
+    | none =>
+      have bad : ¬ ∀ b ∈ s, b ∈ alphabet := fun all => by simpa [hp] using (parse_isSome s).mpr all
+      simp [isValid, decode, len, hp, bad, Except.isOk, Except.toBool]
+    | some ds =>
+      have letters : ∀ b ∈ s, b ∈ alphabet := (parse_isSome s).mp (by simp [hp])
+      have range := overflow_iff len hp
+      rw [decode_digits len hp] at range
+      have le : s ≤ maxUuid58 ↔ ¬ maxUuid58 < s := List.not_lt.symm
+      rw [isValid, decode_digits len hp, le, ← range]
+      by_cases h : value ds < 2^128
+      · simpa [h, len, Except.isOk, Except.toBool] using letters
+      · simp [h, len, Except.isOk, Except.toBool]
+  · simp [isValid, decode, len, Except.isOk, Except.toBool]
