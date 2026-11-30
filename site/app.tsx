@@ -674,7 +674,8 @@ export function App() {
 
       <footer class="container">
         <p>
-          MIT License · <a href={REPO}>nakanoasaservice/uuid58</a>
+          MIT License · <a href={REPO}>nakanoasaservice/uuid58</a> ·{" "}
+          <a href="./llms.txt">llms.txt</a> for AI assistants
         </p>
       </footer>
     </>
