@@ -16,7 +16,7 @@ f4b247fd-1f87-45d4-aa06-1c6fc0a8dfaf  ⇄  XDY9dmBbcMBXqcRvYw8xJ2
   no `0`, `O`, `I`, or `l` to misread.
 - **Sortable**: sorting uuid58 strings with the default string comparison
   sorts the UUIDs they encode, so UUIDv7 IDs stay time-ordered.
-- **Stable spec, well tested**: implements uuid58 spec 1.1.0 and passes its
+- **Stable spec, well tested**: implements uuid58 spec 1.1.1 and passes its
   200+ shared test vectors, so the output matches every other language.
 - **Fast**: encodes in about 0.5 µs and decodes in about 0.3 µs on Node.js,
   roughly 10× faster than short-uuid and 3× faster than bs58, with full
@@ -27,7 +27,7 @@ f4b247fd-1f87-45d4-aa06-1c6fc0a8dfaf  ⇄  XDY9dmBbcMBXqcRvYw8xJ2
   `crypto.getRandomValues()` for generating new IDs.
 
 [Try it in your browser](https://nakanoasaservice.github.io/uuid58/) ·
-[Specification](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md) ·
+[Specification](https://nakanoasaservice.github.io/uuid58/spec/) ·
 [Other languages](https://github.com/nakanoasaservice/uuid58#install)
 
 ## Install
@@ -197,7 +197,7 @@ function uuid58DecodeBytesSafe(uuid58: string): Uint8Array | Uuid58DecodeError;
 ### Error Classes
 
 Both error classes have a `kind` property with the error kind defined by the
-[specification](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md)
+[specification](https://nakanoasaservice.github.io/uuid58/spec/)
 (type `Uuid58ErrorKind`). Use it instead of parsing the message, which may
 change.
 
@@ -326,7 +326,7 @@ with short-uuid, ULID, Nano ID, and other options.
 ## Compatibility
 
 This package implements
-[uuid58 specification](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md)
+[uuid58 specification](https://nakanoasaservice.github.io/uuid58/spec/)
 1.0.0 and passes its shared
 [test vectors](https://github.com/nakanoasaservice/uuid58/blob/main/spec/vectors.json),
 so it produces the same strings as the Go, Python, Rust, PostgreSQL, and other

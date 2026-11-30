@@ -35,7 +35,7 @@ class Uuid58Test {
     return s.substring(0, index) + replacement + s.substring(index + 1);
   }
 
-  // SPEC.md Section 4.1: a Java String can hold unpaired surrogates, which JSON cannot.
+  // Spec Section 4.1: a Java String can hold unpaired surrogates, which JSON cannot.
 
   @ParameterizedTest
   @ValueSource(chars = {'\uD800', '\uDBFF', '\uDC00', '\uDFFF'})
@@ -70,7 +70,7 @@ class Uuid58Test {
     assertEquals(Kind.INVALID_CHARACTER, kindOf(() -> Uuid58.encode(replaceAt(plain, 31, s))));
   }
 
-  // SPEC.md Section 4.1: no Unicode-aware digit classification.
+  // Spec Section 4.1: no Unicode-aware digit classification.
 
   @ParameterizedTest
   @ValueSource(
@@ -156,7 +156,7 @@ class Uuid58Test {
     assertEquals(4, Uuid58.decodeToUuid(id).version());
   }
 
-  /** Random values against a BigInteger reference, plus the ordering property (SPEC.md 3.2). */
+  /** Random values against a BigInteger reference, plus the ordering property (spec 3.2). */
   @Test
   void randomValuesMatchReferenceAndOrder() {
     Random random = new Random(58);

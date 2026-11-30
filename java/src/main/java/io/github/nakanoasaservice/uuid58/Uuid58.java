@@ -13,7 +13,7 @@ import java.util.UUID;
  * }</pre>
  *
  * <p>This class implements the <a
- * href="https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md">uuid58
+ * href="https://nakanoasaservice.github.io/uuid58/spec/">uuid58
  * specification</a>. Invalid input fails with {@link Uuid58Exception}, an unchecked exception
  * whose {@link Uuid58Exception#getKind() kind} is one of the specification's error kinds. Passing
  * {@code null} to any method except {@link #isValid(String)} throws {@link NullPointerException}.
@@ -295,7 +295,7 @@ public final class Uuid58 {
   // ---------------------------------------------------------------------------------------------
   // Internals
 
-  /** Decodes to {msb, lsb}, performing the checks of SPEC.md Section 4 in order. */
+  /** Decodes to {msb, lsb}, performing the checks of spec Section 4 in order. */
   private static long[] parse(String s) {
     int length = s.length();
     if (length != LENGTH) {
@@ -309,7 +309,7 @@ public final class Uuid58 {
       }
     }
     // All inputs here are 22 ASCII characters, so String.compareTo is the ASCII order of
-    // SPEC.md Section 3.2, and the value exceeds 2^128 - 1 exactly when the string exceeds MAX.
+    // Spec Section 3.2, and the value exceeds 2^128 - 1 exactly when the string exceeds MAX.
     if (s.compareTo(MAX) > 0) {
       throw new Uuid58Exception(
           Kind.OVERFLOW, "uuid58 string is greater than " + MAX + " (the value exceeds 2^128 - 1)");
@@ -340,7 +340,7 @@ public final class Uuid58 {
 
   /**
    * Returns the digit value of {@code c}, or -1. Non-ASCII characters, including unpaired
-   * surrogates, are never digits (SPEC.md Section 4.1).
+   * surrogates, are never digits (spec Section 4.1).
    */
   private static int digitValue(char c) {
     return c < 128 ? DIGIT_VALUES[c] : -1;

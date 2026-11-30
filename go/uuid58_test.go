@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// referenceEncode is an independent math/big implementation of SPEC.md
+// referenceEncode is an independent math/big implementation of spec
 // Section 3.1.
 func referenceEncode(b [16]byte) string {
 	v := new(big.Int).SetBytes(b[:])
@@ -140,7 +140,7 @@ func FuzzBytesRoundTrip(f *testing.F) {
 			t.Fatalf("Encode(%q) = %q, %v; want %q", u, e, err, s)
 		}
 
-		// Ordering (SPEC.md Section 3.2) against a second value.
+		// Ordering (spec Section 3.2) against a second value.
 		if len(data) >= 32 {
 			b2 := [16]byte(data[16:32])
 			if c1, c2 := bytes.Compare(b[:], b2[:]), strings.Compare(s, EncodeBytes(b2)); c1 != c2 {

@@ -2,7 +2,7 @@ defmodule Uuid58 do
   @moduledoc """
   Shorten UUIDs to 22-character Base58 strings, and back.
 
-  Implements the [uuid58 specification](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md).
+  Implements the [uuid58 specification](https://nakanoasaservice.github.io/uuid58/spec/).
   The alphabet is the Bitcoin Base58 alphabet, every encoding is exactly 22
   characters, and sorting the strings byte by byte sorts the UUIDs.
 

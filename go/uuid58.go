@@ -15,7 +15,7 @@
 // as comparing the UUIDs as integers.
 //
 // This package implements the uuid58 specification:
-// https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md
+// https://nakanoasaservice.github.io/uuid58/spec/
 //
 // The [16]byte functions use RFC 9562 (network) byte order, so they accept and
 // return values of any type whose underlying type is [16]byte, such as
@@ -39,7 +39,7 @@ const Max = "YcVfxkQb6JRzqk5kF2tNLv"
 // Len is the length of every uuid58 string.
 const Len = 22
 
-// Error kinds (SPEC.md Section 7). Every error returned by this package is
+// Error kinds (spec Section 7). Every error returned by this package is
 // one of these values; test for them with errors.Is.
 var (
 	// ErrInvalidLength reports input of the wrong length.

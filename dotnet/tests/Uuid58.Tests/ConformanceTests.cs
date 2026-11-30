@@ -1,5 +1,5 @@
 // Runs the shared test vectors in spec/vectors.json against this library
-// (SPEC.md Section 8).
+// (spec Section 8).
 
 using System;
 using System.Collections.Generic;
@@ -64,7 +64,7 @@ public class ConformanceTests
     private static byte[] UuidBytes(string uuid) => HexToBytes(uuid.Replace("-", ""));
 
     [Fact]
-    public void SpecVersion() => Assert.Equal("1.1.0", Vectors.GetProperty("spec_version").GetString());
+    public void SpecVersion() => Assert.Equal("1.1.1", Vectors.GetProperty("spec_version").GetString());
 
     [Fact]
     public void AlphabetMatches() => Assert.Equal(Uuid58.Alphabet, Vectors.GetProperty("alphabet").GetString());

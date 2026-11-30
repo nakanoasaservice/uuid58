@@ -28,7 +28,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 import org.junit.jupiter.api.function.Executable;
 
-/** Runs every applicable case of spec/vectors.json (SPEC.md Section 8). */
+/** Runs every applicable case of spec/vectors.json (spec Section 8). */
 class ConformanceTest {
   private static final JsonObject VECTORS = load();
 
@@ -138,7 +138,7 @@ class ConformanceTest {
 
   /**
    * java.util.UUID, compared against the vector's text and bytes rather than only round-tripped
-   * (SPEC.md Section 8.1), so a byte-order mistake cannot hide.
+   * (spec Section 8.1), so a byte-order mistake cannot hide.
    */
   @TestFactory
   Stream<DynamicTest> roundtripJavaUtilUuid() {

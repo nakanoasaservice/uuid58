@@ -17,14 +17,14 @@ f4b247fd-1f87-45d4-aa06-1c6fc0a8dfaf  ⇄  XDY9dmBbcMBXqcRvYw8xJ2
 - **Sortable**: sorting uuid58 strings byte by byte sorts the UUIDs
   numerically, so UUIDv7 IDs stay time-ordered. `Enum.sort/1` does this.
 - **Stable spec, well tested**: implements
-  [uuid58 spec 1.1.0](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md)
+  [uuid58 spec 1.1.1](https://nakanoasaservice.github.io/uuid58/spec/)
   and passes its 200+ shared
   [test vectors](https://github.com/nakanoasaservice/uuid58/blob/main/spec/vectors.json),
   so output matches every other language.
 - **No runtime dependencies.** Requires Elixir 1.16 or later.
 
 [Try it in your browser](https://nakanoasaservice.github.io/uuid58/) ·
-[Specification](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md) ·
+[Specification](https://nakanoasaservice.github.io/uuid58/spec/) ·
 [Other languages](https://github.com/nakanoasaservice/uuid58#install)
 
 ## Install
@@ -108,7 +108,7 @@ end
 
 The plain functions return `{:error, kind}`. The bang functions raise
 `Uuid58.Error`, and `kind` is the spec error kind
-([SPEC.md section 7](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md#7-errors)):
+([spec section 7](https://nakanoasaservice.github.io/uuid58/spec/#errors)):
 
 | `kind`               | When                                                                |
 | -------------------- | ------------------------------------------------------------------- |
@@ -152,7 +152,7 @@ invalid byte.
 ### Accepted UUID strings
 
 `encode/1` accepts exactly two textual forms, in any letter case
-([SPEC.md section 5.1](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md#51-accepted-forms)):
+([spec section 5.1](https://nakanoasaservice.github.io/uuid58/spec/#accepted-forms)):
 
 - hyphenated, 36 characters: `f4b247fd-1f87-45d4-aa06-1c6fc0a8dfaf`
 - plain, 32 hex digits: `f4b247fd1f8745d4aa061c6fc0a8dfaf`
@@ -163,7 +163,7 @@ hyphens, and surrounding whitespace or newlines.
 ## Compatibility
 
 This package implements
-[uuid58 spec 1.1.0](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md)
+[uuid58 spec 1.1.1](https://nakanoasaservice.github.io/uuid58/spec/)
 and passes every case in
 [`spec/vectors.json`](https://github.com/nakanoasaservice/uuid58/blob/main/spec/vectors.json)
 in CI. A string encoded here decodes to the same UUID with every other

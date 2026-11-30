@@ -47,5 +47,15 @@ jobs:
             echo "::warning::Lake will build any missing dependencies from source."
           fi
 
+      # Verso takes minutes to build. Lake rebuilds whatever the cache lacks.
+      - name: Cache the Verso build
+        uses: actions/cache@v6.1.0
+        with:
+          path: formal/.lake
+          key: verso-${{ runner.os }}-${{ hashFiles('formal/lean-toolchain', 'formal/lake-manifest.json', 'formal/lakefile.toml') }}
+
       - name: Prove the specification and the Rust and JavaScript codecs
         run: formal/check.sh
+
+      - name: Build the specification page
+        run: spec/build.sh "$RUNNER_TEMP/spec"

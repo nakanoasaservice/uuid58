@@ -29,7 +29,7 @@ classifiers = [
 Homepage = "https://nakanoasaservice.github.io/uuid58/"
 Documentation = "https://github.com/nakanoasaservice/uuid58/tree/main/python#readme"
 Repository = "https://github.com/nakanoasaservice/uuid58"
-Specification = "https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md"
+Specification = "https://nakanoasaservice.github.io/uuid58/spec/"
 Issues = "https://github.com/nakanoasaservice/uuid58/issues"
 
 [build-system]
@@ -55,7 +55,7 @@ line-length = 88
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "PT", "N"]
 
 [tool.ruff.lint.per-file-ignores]
-# The tests deliberately use confusable non-ASCII characters (SPEC.md 4.1).
+# The tests deliberately use confusable non-ASCII characters (spec 4.1).
 "tests/**" = ["RUF001"]
 
 [tool.mypy]

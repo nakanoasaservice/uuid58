@@ -92,6 +92,19 @@ def encodeBytesSpec (bs : List Byte) : Except Error (List CodeUnit) :=
 def decodeBytesSpec (s : List CodeUnit) : Except Error (List Byte) :=
   (decode (s.map specByte)).map (fun v => bigEndian 16 v.val)
 
+/-- The two byte specifications, written with `fromBytes` and `toBytes` of the specification. -/
+theorem encodeBytesSpec_eq (bs : List Byte) :
+    encodeBytesSpec bs = (fromBytes bs).map fun v => (encode v).map toCodeUnit := by
+  by_cases len : bs.length = 16
+  · have value : uuidOfBytes bs len = Fin.ofNat _ (bytesValue bs) :=
+      Fin.ext (by rw [uuidOfBytes_val, byteValue_spec]; exact (Nat.mod_eq_of_lt (bytesFit bs len)).symm)
+    simp [encodeBytesSpec, fromBytes, len, value, Except.map]
+  · simp [encodeBytesSpec, fromBytes, len, Except.map]
+
+theorem decodeBytesSpec_eq (s : List CodeUnit) :
+    decodeBytesSpec s = (decode (s.map specByte)).map toBytes := by
+  simp only [decodeBytesSpec, bigEndian_uuid]
+
 theorem encodeBytesSafe_correct (r : Rounding) (bs : List Byte) :
     encodeBytesSafe r bs = some (encodeBytesSpec bs) := by
   by_cases len : bs.length = 16

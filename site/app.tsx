@@ -18,7 +18,7 @@ import { examplePair, libraries } from "./libraries";
 
 const REPO = "https://github.com/nakanoasaservice/uuid58";
 const SPEC_VERSION = __SPEC_VERSION__;
-/** The spec page, rendered from spec/SPEC.md at build time. */
+/** The spec page, which the Pages workflow builds from spec/Spec.lean. */
 const SPEC = "./spec/";
 
 type Field = "encoded" | "decoded";
@@ -137,7 +137,7 @@ const faqs: {
   {
     question: "Will the format change?",
     answer:
-      "No. Spec 1.1.0 fixes the alphabet, the padding, and the accepted inputs. Any change that would alter an encoded string needs a new major version of the spec, and every implementation is tested against the same versioned test vectors.",
+      "No. Spec 1.1.1 fixes the alphabet, the padding, and the accepted inputs. Any change that would alter an encoded string needs a new major version of the spec, and every implementation is tested against the same versioned test vectors.",
   },
   {
     question: "Does it work with UUIDv7?",

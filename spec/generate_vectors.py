@@ -2,7 +2,7 @@
 """Generate spec/vectors.json from an independent reference implementation.
 
 This script deliberately does not use any uuid58 implementation in this
-repository. It implements the rules of SPEC.md directly with Python's
+repository. It implements the rules of the spec directly with Python's
 arbitrary-precision integers, so bugs in an implementation cannot leak into
 the test vectors.
 
@@ -19,7 +19,7 @@ import re
 import sys
 from pathlib import Path
 
-SPEC_VERSION = "1.1.0"
+SPEC_VERSION = "1.1.1"
 ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 UUID58_LENGTH = 22
 MAX_VALUE = (1 << 128) - 1
@@ -31,7 +31,7 @@ HYPHEN_POSITIONS = (8, 13, 18, 23)
 
 
 # ---------------------------------------------------------------------------
-# Reference implementation (SPEC.md, sections "Encoding" and "Decoding")
+# Reference implementation (the spec, sections "Encoding" and "Decoding")
 # ---------------------------------------------------------------------------
 
 
@@ -52,7 +52,7 @@ def format_uuid(value):
     return f"{h[0:8]}-{h[8:12]}-{h[12:16]}-{h[16:20]}-{h[20:32]}"
 
 
-# SPEC.md Section 4.1: input containing a non-ASCII character is always
+# Spec Section 4.1: input containing a non-ASCII character is always
 # invalid, and an implementation may report either kind for it.
 NON_ASCII_KINDS = frozenset({"invalid_length", "invalid_character"})
 
@@ -97,7 +97,7 @@ def is_lenient(text):
     """True if uuid58 JavaScript 1.x accepts this strictly invalid input.
 
     JavaScript 1.x removes every hyphen, wherever it is, and then requires
-    32 hexadecimal digits. SPEC.md lists this as a known deviation.
+    32 hexadecimal digits. The spec lists this as a known deviation.
     """
     return re.fullmatch(r"[0-9a-fA-F]{32}", text.replace("-", "")) is not None
 
@@ -154,7 +154,7 @@ def sample_values():
         ("Y111111111111111111111", "smallest value with first digit Y"),
         ("YcVfxkQb6JRzqk5kF2tNL1", "max UUID with the last digit zeroed"),
         # Below max in ASCII order, but not under case-insensitive or
-        # dictionary-style comparison (SPEC.md Section 3.2).
+        # dictionary-style comparison (spec Section 3.2).
         ("YcVfxkQb6JRzqk5kF2tNLZ", "below max only in ASCII order (Z < v)"),
         ("YcVfxkQB6JRzqk5kF2tNLv", "below max only in ASCII order (B < b)"),
     ]:
@@ -320,7 +320,7 @@ INVALID_DECODE_INPUTS = [
     ("Z" + "1" * 21, "first digit Z (exceeds 128 bits)"),
     ("z" * 22, "largest 22-character value"),
     ("0" + "z" * 21, "invalid first character, overflowing digits"),
-    # The character check comes before the range check (SPEC.md Section 4),
+    # The character check comes before the range check (spec Section 4),
     # even when the invalid character is last.
     ("Z" + "z" * 20 + "0", "overflowing digits, invalid last character"),
     (MAX_UUID58[:-1] + "0", "max UUID prefix, invalid last character"),
@@ -331,7 +331,7 @@ INVALID_DECODE_INPUTS = [
     ("Yd" + "1" * 20, "overflow decided by the second digit"),
     ("YcVfxkQb6JS" + "1" * 11, "overflow decided by the eleventh digit"),
     # Above max in ASCII order, but not under case-insensitive or
-    # dictionary-style comparison (SPEC.md Section 3.2).
+    # dictionary-style comparison (spec Section 3.2).
     ("Yca" + "1" * 19, "above max only in ASCII order (a > V)"),
     ("Ycv" + "1" * 19, "above max only in ASCII order (v > V)"),
     # ASCII line break that some languages count as one character.
@@ -366,7 +366,7 @@ for i in range(UUID58_LENGTH):
         ("1" * i + c + "1" * (UUID58_LENGTH - 1 - i), f"zero digits with {c} at index {i}")
     )
 
-# SPEC.md Section 3.3: invalid inputs for APIs that encode from bytes or from
+# Spec Section 3.3: invalid inputs for APIs that encode from bytes or from
 # an arbitrary-precision integer.
 INVALID_BYTES = [
     ("", "no bytes"),

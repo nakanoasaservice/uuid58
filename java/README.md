@@ -16,18 +16,18 @@ f4b247fd-1f87-45d4-aa06-1c6fc0a8dfaf  ⇄  XDY9dmBbcMBXqcRvYw8xJ2
 - **Sortable**: comparing uuid58 strings with `String.compareTo` gives the
   same order as comparing the UUIDs as unsigned 128-bit integers, so UUIDv7
   IDs stay time-ordered.
-- **Stable spec, well tested**: implements uuid58 spec 1.1.0 and passes its
+- **Stable spec, well tested**: implements uuid58 spec 1.1.1 and passes its
   200+ shared test vectors, so the output matches every other language.
 - **No runtime dependencies.** Java 8 or later (also works on Android).
   Kotlin uses the Java API directly. JPMS module name:
   `io.github.nakanoasaservice.uuid58`.
 
 [Try it in your browser](https://nakanoasaservice.github.io/uuid58/) ·
-[Specification](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md) ·
+[Specification](https://nakanoasaservice.github.io/uuid58/spec/) ·
 [Other languages](https://github.com/nakanoasaservice/uuid58#install)
 
 > **Status:** the library is 0.x, so its API may still change. The encoding
-> itself follows spec 1.1.0, and the format does not change within spec 1.x.
+> itself follows spec 1.1.1, and the format does not change within spec 1.x.
 
 ## Installation
 
@@ -157,7 +157,7 @@ Everything else is rejected, including braces, `urn:uuid:`, whitespace, and
 hyphens in other positions. This is stricter than `UUID.fromString`, which
 accepts inputs such as `1-2-3-4-5`. (It is also stricter than the JavaScript
 package 1.x, which ignores misplaced hyphens; see
-[SPEC.md Section 9.1](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md#91-javascript-nakanoaasuuid58-1x).)
+[spec Section 9.1](https://nakanoasaservice.github.io/uuid58/spec/#javascript-1x).)
 
 `decode` and `decodeToUuid` always produce the lowercase hyphenated form.
 
@@ -171,7 +171,7 @@ some UUIDs differently. In a database, use a binary (`C`) collation.
 ## Compatibility
 
 This package implements
-[uuid58 specification](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md)
+[uuid58 specification](https://nakanoasaservice.github.io/uuid58/spec/)
 1.0.0 and passes every case in
 [`spec/vectors.json`](https://github.com/nakanoasaservice/uuid58/blob/main/spec/vectors.json),
 so its output is identical to the

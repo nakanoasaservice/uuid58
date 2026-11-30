@@ -29,7 +29,7 @@ f4b247fd-1f87-45d4-aa06-1c6fc0a8dfaf  ⇄  XDY9dmBbcMBXqcRvYw8xJ2
 
 ## Stable and well tested
 
-- **[Spec 1.1.0](spec/SPEC.md)** defines the alphabet, the padding, every
+- **[Spec 1.1.1](https://nakanoasaservice.github.io/uuid58/spec/)** defines the alphabet, the padding, every
   accepted input, and every error kind. The format will not change within
   1.x.
 - **[Shared test vectors](spec/vectors.json)**: over 200 cases, 120 of them
@@ -82,7 +82,7 @@ and APIs, and want every service and language to agree on the string.
 <details>
 <summary>Will the format change?</summary>
 
-No. Spec 1.1.0 fixes the alphabet, the padding, and the accepted inputs. Any
+No. Spec 1.1.1 fixes the alphabet, the padding, and the accepted inputs. Any
 change that would alter an encoded string needs a new major version of the
 spec, and every implementation is tested against the same versioned vectors.
 
@@ -115,9 +115,10 @@ proves that the JavaScript library's public functions and the Rust library's
 numeric codec, validator, UUID text parser, and UUID text formatter follow
 the spec for every input. Rust's `decode_to_uuid_buf` writes and returns the
 canonical UUID on success and preserves the caller's buffer on error. The
-proofs are rechecked against the current source on every change. The other
-libraries are checked with the shared test vectors. See
-[formal/](formal/) for proof scope and trust assumptions.
+proofs are rechecked against the current source on every change. The spec
+is itself a [Lean file](spec/Spec.lean), so the definitions in its text are
+the ones the proofs use. The other libraries are checked with the shared test
+vectors. See [formal/](formal/) for proof scope and trust assumptions.
 
 </details>
 

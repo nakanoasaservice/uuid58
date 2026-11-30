@@ -494,4 +494,10 @@ theorem parse_uuid_str_accepts {α : Type} (asRef : core.convert.AsRef α (Slice
   | ok w => simp [Except.map, rustResult, core.result.Result.is_ok, Except.isOk, Except.toBool]
   | error e => cases e <;> simp [Except.map, rustResult, core.result.Result.is_ok, Except.isOk, Except.toBool]
 
+/-- The public parser returns what `parseUuid` of the specification assigns to the bytes. -/
+theorem parse_uuid_str_spec {α : Type} (asRef : core.convert.AsRef α (Slice Std.U8))
+    (x : α) (s : Slice Std.U8) (view : asRef.as_ref x ⦃ t => t = s ⦄) :
+    parse_uuid_str asRef x ⦃ r => r = rustResult (Uuid58.parseUuid (s.val.map toByte)) ⦄ := by
+  simpa only [Uuid58.parseUuidBytes_spec] using parse_uuid_str_correct asRef x s view
+
 end RustUuid58

@@ -1,4 +1,4 @@
-// Runs every applicable case in spec/vectors.json (SPEC.md Section 8), plus
+// Runs every applicable case in spec/vectors.json (spec Section 8), plus
 // the inputs of Section 4.1 that JSON cannot express (lone surrogates).
 //
 // Browsers cannot read the vectors file; run on the VM and Node.js.
@@ -27,7 +27,7 @@ String str(Map<String, Object?> c, String key) => c[key] as String;
 
 void main() {
   test('metadata', () {
-    expect(vectors['spec_version'], '1.1.0');
+    expect(vectors['spec_version'], '1.1.1');
     expect(vectors['alphabet'], uuid58Alphabet);
   });
 

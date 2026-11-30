@@ -1,7 +1,7 @@
 defmodule Uuid58.ConformanceTest do
   use ExUnit.Case, async: true
 
-  # Every applicable case in spec/vectors.json (SPEC.md section 8).
+  # Every applicable case in spec/vectors.json (spec section 8).
   # Cases marked "lenient" are accepted by JavaScript 1.x only; this
   # implementation is strict and must reject them (section 9.1).
 
@@ -13,7 +13,7 @@ defmodule Uuid58.ConformanceTest do
   @bangers [&Uuid58.decode!/1, &Uuid58.decode_bytes!/1, &Uuid58.decode_integer!/1]
 
   test "metadata" do
-    assert @vectors["spec_version"] == "1.1.0"
+    assert @vectors["spec_version"] == "1.1.1"
     assert @vectors["alphabet"] == Uuid58.alphabet()
 
     max =

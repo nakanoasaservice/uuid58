@@ -83,7 +83,7 @@ BEGIN
   -- must fail here instead of running no cases and passing.
   IF @vectors IS NULL
      OR IFNULL(JSON_VALID(@vectors), 0) <> 1
-     OR IFNULL(JSON_UNQUOTE(JSON_EXTRACT(@vectors, '$.spec_version')), '') <> '1.1.0'
+     OR IFNULL(JSON_UNQUOTE(JSON_EXTRACT(@vectors, '$.spec_version')), '') <> '1.1.1'
      OR IFNULL(JSON_LENGTH(@vectors, '$.roundtrip'), 0) = 0
      OR IFNULL(JSON_LENGTH(@vectors, '$.encode.valid'), 0) = 0
      OR IFNULL(JSON_LENGTH(@vectors, '$.encode.invalid'), 0) = 0
@@ -213,7 +213,7 @@ BEGIN
     SET i = i + 1;
   END WHILE;
 
-  -- Input that is not valid UTF-8 (SPEC.md Section 8), which vectors.json
+  -- Input that is not valid UTF-8 (spec Section 8), which vectors.json
   -- cannot express: [function, input bytes in hex]. The last of each group is
   -- a valid string followed by such a byte. Each must be rejected under a
   -- strict and a non-strict caller, and is_uuid58 must return 0 without

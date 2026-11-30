@@ -34,7 +34,7 @@ defmodule Uuid58.MixProject do
       licenses: ["MIT"],
       links: %{
         "GitHub" => @source_url,
-        "Specification" => "#{@source_url}/blob/main/spec/SPEC.md",
+        "Specification" => "https://nakanoasaservice.github.io/uuid58/spec/",
         "Changelog" => "#{@source_url}/blob/main/elixir/CHANGELOG.md",
         "Website" => "https://nakanoasaservice.github.io/uuid58/"
       }

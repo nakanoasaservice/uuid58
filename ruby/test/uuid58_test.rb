@@ -169,7 +169,7 @@ class Uuid58Test < Minitest::Test
     refute_respond_to Uuid58, :parse_uuid
   end
 
-  # SPEC.md Section 7: error messages leave the untrusted input out.
+  # Spec Section 7: error messages leave the untrusted input out.
   def test_error_message_excludes_input
     error = assert_raises(Uuid58::InvalidLengthError) { Uuid58.decode("a" * 10_000) }
     refute_includes error.message, "aa"

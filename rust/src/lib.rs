@@ -60,7 +60,7 @@
 //! With `default-features = false` the crate is `#![no_std]` and needs no
 //! allocator.
 //!
-//! [spec]: https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md
+//! [spec]: https://nakanoasaservice.github.io/uuid58/spec/
 
 #![no_std]
 #![cfg_attr(docsrs, feature(doc_cfg))]

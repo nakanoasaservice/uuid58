@@ -1,4 +1,4 @@
-"""Tests beyond spec/vectors.json: inputs JSON cannot express (SPEC.md 4.1),
+"""Tests beyond spec/vectors.json: inputs JSON cannot express (spec 4.1),
 Python-specific pitfalls, the API surface, and properties."""
 
 from __future__ import annotations
@@ -151,7 +151,7 @@ def test_error_hierarchy() -> None:
 
 
 def test_error_message_excludes_input() -> None:
-    """SPEC.md Section 7: error messages leave the untrusted input out."""
+    """Spec Section 7: error messages leave the untrusted input out."""
     with pytest.raises(uuid58.InvalidLengthError) as length_info:
         uuid58.decode("a" * 10_000 + "\n")
     assert "aa" not in str(length_info.value)
