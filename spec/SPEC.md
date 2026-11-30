@@ -1,1 +1,1 @@
-The uuid58 specification has moved to <https://nakanoasaservice.github.io/uuid58/spec/>. Its source is [Spec.lean](Spec.lean).
+The uuid58 specification has moved to <https://nakanoasaservice.github.io/uuid58/spec/>. Its source is [Spec.lean](Spec.lean). A Markdown version is at <https://nakanoasaservice.github.io/uuid58/spec/index.md>.

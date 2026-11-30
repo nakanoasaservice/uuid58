@@ -24,6 +24,7 @@ def config : RenderConfig where
   extraHead := #[
     html%{<meta name="description" content={description}/>},
     html%{<link rel="canonical" href={site ++ "spec/"}/>},
+    html%{<link rel="alternate" type="text/markdown" href="index.md"/>},
     html%{<link rel="icon" href="../favicon.svg" type="image/svg+xml"/>},
     html%{<meta property="og:title" content="uuid58 Specification"/>},
     html%{<meta property="og:description" content={description}/>},
