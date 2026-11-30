@@ -29,8 +29,10 @@ f4b247fd-1f87-45d4-aa06-1c6fc0a8dfaf  ⇄  XDY9dmBbcMBXqcRvYw8xJ2
 
 ## Stable and well tested
 
-- **[Spec 1.1.1](https://nakanoasaservice.github.io/uuid58/spec/)** defines the alphabet, the padding, every
-  accepted input, and every error kind. The format will not change within
+- **[Spec 1.1.1](https://nakanoasaservice.github.io/uuid58/spec/)**
+  ([Markdown](https://nakanoasaservice.github.io/uuid58/spec/index.md), for AI
+  assistants) defines the alphabet, the padding, every accepted input, and
+  every error kind. The format will not change within
   1.x.
 - **[Shared test vectors](spec/vectors.json)**: over 200 cases, 120 of them
   invalid inputs. Every implementation runs them in CI.
