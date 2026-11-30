@@ -31,8 +31,9 @@ Toolchain majors are selected in each directory's `mise.toml`. For JavaScript, `
 
 ## CI
 
-- `ci.yml` runs on every PR to `main`. Its `changes` job picks the `ci-*.yml` jobs from the changed paths (`spec/` changes run all language jobs; a `ci.yml` change by itself runs none); `actions-lock` runs only when `.github/workflows/**` (including `actions.lock`) or an `action.yml` / `action.yaml` manifest changes.
+- `ci.yml` runs on every PR to `main` and on every push to `main`. Its `changes` job picks the `ci-*.yml` jobs from the changed paths, taken from the PR's files or the pushed range (`spec/` changes run all language jobs; a `ci.yml` change by itself runs none); `actions-lock` runs only when `.github/workflows/**` (including `actions.lock`) or an `action.yml` / `action.yaml` manifest changes.
 - `check` is the single required status check. It always reports; skipped jobs count as passing.
+- The `main` ruleset does not require PR branches to be up to date, so auto-merged PRs do not need a branch update. The push run on `main` catches PRs that pass alone but break `main` together.
 - Actions are locked in `.github/workflows/actions.lock`. After changing any `uses:`, run `gh actions-lock` (extension `github/gh-actions-lock`) and commit the lockfile; CI runs `gh actions-lock --verify`.
 
 ## Dependency updates
