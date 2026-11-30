@@ -1,8 +1,8 @@
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig, runnerImport, type Plugin } from "vite-plus";
 import solid from "@solidjs/vite-plugin";
 import { highlight } from "./highlight";
-import { specPage, specVersion } from "./spec-page";
 
 // Use the library source in this repository, so the site always matches main.
 const alias = {
@@ -10,6 +10,16 @@ const alias = {
     new URL("../js/src/index.ts", import.meta.url),
   ),
 };
+
+/** The spec's version, from the "*Version:* x.y.z" line of its source. */
+function specVersion(): string {
+  const source = fileURLToPath(new URL("../spec/Spec.lean", import.meta.url));
+  const version = /\*Version:\*\s*(\S+)/.exec(
+    readFileSync(source, "utf8"),
+  )?.[1];
+  if (!version) throw new Error("No version in spec/Spec.lean");
+  return version;
+}
 
 const define = { __SPEC_VERSION__: JSON.stringify(specVersion()) };
 
@@ -22,7 +32,6 @@ function prerender(): Plugin {
     name: "uuid58:prerender",
     apply: "build",
     async transformIndexHtml(html, ctx) {
-      // Only the home page is a Solid app; spec/index.html is static.
       if (ctx.path !== "/index.html") return;
       const { module } = await runnerImport<typeof import("./prerender.tsx")>(
         fileURLToPath(new URL("./prerender.tsx", import.meta.url)),
@@ -45,18 +54,10 @@ function prerender(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [solid({ ssr: true }), highlight(), prerender(), specPage()],
+  plugins: [solid({ ssr: true }), highlight(), prerender()],
   base: "/uuid58/",
   // Only the version string reaches the client, not the whole spec.
   define,
-  build: {
-    rollupOptions: {
-      input: {
-        main: fileURLToPath(new URL("./index.html", import.meta.url)),
-        spec: fileURLToPath(new URL("./spec/index.html", import.meta.url)),
-      },
-    },
-  },
   resolve: { alias },
   lint: {
     ignorePatterns: ["dist/**"],

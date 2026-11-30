@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// vectors mirrors spec/vectors.json (SPEC.md Section 8.1).
+// vectors mirrors spec/vectors.json (spec Section 8.1).
 type vectors struct {
 	SpecVersion string `json:"spec_version"`
 	Alphabet    string `json:"alphabet"`
@@ -109,7 +109,7 @@ func TestVectorsRoundtrip(t *testing.T) {
 			}
 
 			// Byte API: compare against bytes derived from the UUID text,
-			// not against our own parser (SPEC.md Section 8.1).
+			// not against our own parser (spec Section 8.1).
 			raw, err := hex.DecodeString(strings.ReplaceAll(c.UUID, "-", ""))
 			if err != nil || len(raw) != 16 {
 				t.Fatalf("bad uuid in vectors: %q", c.UUID)
@@ -191,7 +191,7 @@ func TestVectorsDecodeInvalid(t *testing.T) {
 	}
 }
 
-// TestIllFormedInput covers SPEC.md Section 4.1 inputs that JSON cannot
+// TestIllFormedInput covers spec Section 4.1 inputs that JSON cannot
 // express: Go strings can hold arbitrary bytes, so any byte >= 0x80 and any
 // ill-formed UTF-8 must be rejected with invalid_length or invalid_character.
 func TestIllFormedInput(t *testing.T) {

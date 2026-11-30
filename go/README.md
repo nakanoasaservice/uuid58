@@ -20,7 +20,7 @@ f4b247fd-1f87-45d4-aa06-1c6fc0a8dfaf  ⇄  XDY9dmBbcMBXqcRvYw8xJ2
 - **Standard library only.** Requires Go 1.26 or later.
 
 [Try it in your browser](https://nakanoasaservice.github.io/uuid58/) ·
-[Specification](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md) ·
+[Specification](https://nakanoasaservice.github.io/uuid58/spec/) ·
 [Other languages](https://github.com/nakanoasaservice/uuid58#install)
 
 > **Status:** the library is 0.x, so its API may still change. The encoding
@@ -180,7 +180,7 @@ rather than a release number.
 ## Compatibility
 
 This package implements
-[uuid58 spec 1.1.0](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md) and passes every applicable
+[uuid58 spec 1.1.0](https://nakanoasaservice.github.io/uuid58/spec/) and passes every applicable
 case in the shared [test vectors](https://github.com/nakanoasaservice/uuid58/blob/main/spec/vectors.json). A string
 it produces decodes to the same UUID in every other implementation, and the
 other way around.

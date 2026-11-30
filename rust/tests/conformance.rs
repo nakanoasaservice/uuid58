@@ -1,5 +1,5 @@
 //! Runs the shared test vectors in `spec/vectors.json` against this crate
-//! (SPEC.md Section 8), plus the non-Unicode inputs of Section 4.1 that JSON
+//! (spec Section 8), plus the non-Unicode inputs of Section 4.1 that JSON
 //! cannot express.
 
 use serde_json::Value;
@@ -190,7 +190,7 @@ fn encode_invalid_bytes() {
 }
 
 // `encode.invalid_integers` does not apply: the only integer input is
-// `u128`, which cannot hold a value outside 0..=2^128-1 (SPEC.md 3.3).
+// `u128`, which cannot hold a value outside 0..=2^128-1 (spec 3.3).
 
 #[test]
 fn decode_invalid() {
@@ -223,7 +223,7 @@ fn validation() {
 }
 
 // ---------------------------------------------------------------------------
-// SPEC.md 4.1: inputs that are not valid UTF-8 / contain bytes >= 0x80.
+// Spec 4.1: inputs that are not valid UTF-8 / contain bytes >= 0x80.
 // ---------------------------------------------------------------------------
 
 const NON_ASCII: &[Error] = &[Error::InvalidLength, Error::InvalidCharacter];

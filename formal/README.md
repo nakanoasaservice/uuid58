@@ -6,11 +6,12 @@ Rust and JavaScript validators against section 6 of specification 1.1.0.
 The numeric specification treats a UUID as an unsigned integer below `2^128`
 and reads Base58 text as bytes, one of the length units allowed by section 4.1.
 Its decoder evaluates the positional polynomial using natural numbers.
-The JavaScript model measures strings in UTF-16 code units. [Specification](../spec/SPEC.md)
+The JavaScript model measures strings in UTF-16 code units. [Specification](https://nakanoasaservice.github.io/uuid58/spec/)
 
-The specification is itself a Lean file, [spec/Spec.lean](../spec/Spec.lean). Its
-definitions for sections 2–6 are the ones these proofs use, and
-`spec/SPEC.md` is generated from that file, so the published text shows the
+The specification is itself a Lean file, [spec/Spec.lean](../spec/Spec.lean), written
+as a [Verso](https://verso.lean-lang.org) document: prose with code blocks that Lean
+checks. Its definitions for sections 2–6 are the ones these proofs use, and the
+published page is generated from that file, so the published text shows the
 definitions that Lean checks. The specification defines section 5 on bytes. The
 proofs about UUID strings use a [model on UTF-16 code units](UuidText.lean), which
 Lean proves equal to the specification's parser and formatter.
@@ -48,8 +49,9 @@ The Rust guarantee covers the numeric core, UUID text parser, UUID text formatte
 and public `decode_to_uuid_buf` function shared by the crate's feature configurations.
 Extraction uses the crate without optional features on the host target. Its trust
 boundary includes the agreement between the prose of the specification and the Lean
-definitions beside it. It also
-includes Lean's kernel and libraries, rustc, Charon, Aeneas and its Rust library models.
+definitions beside it. It also includes Verso, which passes the code blocks of the
+specification to Lean and displays them, Lean's kernel and libraries, rustc, Charon,
+Aeneas and its Rust library models.
 The extraction models Rust functions before machine-code generation. Runtime
 conformance tests also exercise the public buffer and allocation wrappers.
 
@@ -160,8 +162,8 @@ AENEAS_DIR=/path/to/extracted/aeneas formal/check.sh
 ```
 
 The first run installs the release's Rust nightly if needed and builds the pinned
-Lean dependencies in the Aeneas directory. Every run checks that `spec/SPEC.md` matches
-`spec/Spec.lean`, regenerates the Rust and
+Lean dependencies in the Aeneas directory, and downloads and builds Verso. Every run builds
+the specification, regenerates the Rust and
 JavaScript models in a fresh temporary directory, checks the proofs and runs the applicable shared
 vectors (round trips, alternative UUID spellings, and invalid UUID strings, byte sequences, integers and Base58 inputs).
 The [CI workflow](../.github/workflows/ci-spec.yml) fetches the required mathlib
@@ -169,17 +171,19 @@ modules from mathlib's official build cache for the pinned dependency versions.
 Lake builds any missing modules from source. The workflow also includes the
 Linux setup and archive checksums.
 
-## Render the specification
-
-[Verso](https://verso.lean-lang.org) renders `spec/Spec.lean` and `Proofs.lean` as a
-website. Each name in the code links to its definition and shows its type.
+## Build the specification page
 
 ```sh
-cd formal && lake query :literateHtml
+spec/build.sh
 ```
 
-The command prints the output directory. The first run downloads and builds Verso.
-Lake is used for this only: `check.sh` and `spec/render.sh` call Lean directly.
-The comments of `spec/Spec.lean` are written in Verso markup, which Lean itself
-checks and converts to Markdown for `spec/SPEC.md`, so the specification does not
-depend on the Verso package. [Display settings](literate.toml)
+The script checks `spec/Spec.lean` and writes it as a web page to
+`spec/_out/html-single`. Each name in the code links to its definition and shows its
+type. The [Pages workflow](../.github/workflows/pages.yml) publishes the page at
+[nakanoasaservice.github.io/uuid58/spec/](https://nakanoasaservice.github.io/uuid58/spec/).
+
+The [Lake project](lakefile.toml) in this directory builds the specification and the
+[program](../spec/SpecHtml.lean) that writes the page. `check.sh` takes the
+specification and the Verso libraries from that build and checks the proofs with
+Lean directly. The proofs import both Verso and mathlib, so the script first compares
+the two manifests and stops if a package that both use has different revisions.

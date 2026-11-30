@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerate the Rust and JavaScript models on every run.
+# Build the specification, regenerate the Rust and JavaScript models and check the proofs.
 set -euo pipefail
 formal=$(cd "$(dirname "$0")" && pwd)
 cd "$formal"
@@ -12,7 +12,17 @@ if [[ "$("$aeneas/aeneas" -version)" != "aeneas $(cat aeneas-version)" ]] ||
 fi
 # Resolve elan's selected toolchain before changing directories.
 lean_bin="$(lean --print-prefix)/bin"
-../spec/render.sh --check
+# The specification is a Verso document, which Lake builds together with Verso. The proofs
+# import both Verso and mathlib, so the packages that the two share must be the same.
+python3 - lake-manifest.json "$backend/lake-manifest.json" <<'PY'
+import json, sys
+revisions = [{p["name"]: p["rev"] for p in json.load(open(f))["packages"]} for f in sys.argv[1:]]
+differ = sorted(n for n in revisions[0].keys() & revisions[1].keys() if revisions[0][n] != revisions[1][n])
+if differ:
+    sys.exit("Verso and Aeneas require different revisions of: " + ", ".join(differ))
+PY
+"$lean_bin/lake" build Spec
+spec_path=$("$lean_bin/lake" env printenv LEAN_PATH)
 rust_nightly=$(python3 -c 'import sys, tomllib; print(tomllib.load(open(sys.argv[1], "rb"))["toolchain"]["channel"])' "$aeneas/rust-toolchain")
 export RUSTUP_TOOLCHAIN="$rust_nightly"
 if ! rustup run "$rust_nightly" rustc --version >/dev/null 2>&1; then
@@ -35,7 +45,7 @@ mkdir "$build/Uuid58"
 # Lake resolves the transitive revisions in the release's lake-manifest.json.
 (cd "$backend" && MATHLIB_NO_CACHE_ON_UPDATE=1 "$lean_bin/lake" build +Aeneas:olean)
 backend_path=$(cd "$backend" && "$lean_bin/lake" env printenv LEAN_PATH)
-export LEAN_PATH="$build:$backend_path"
+export LEAN_PATH="$build:$spec_path:$backend_path"
 check=("$lean_bin/lean" -DwarningAsError=true)
 cp Uuid58/{TypesExternal,FunsExternal}.lean "$build/Uuid58/"
 (
@@ -49,7 +59,6 @@ python3 -B extract_js_text.py ../js/src > "$build/JsTextExtracted.lean"
 "${check[@]}" -o "$build/JsNumber.olean" JsNumber.lean
 (cd "$build" && "${check[@]}" -o JsExtracted.olean JsExtracted.lean)
 (cd "$build" && "${check[@]}" -o JsTextExtracted.olean JsTextExtracted.lean)
-(cd ../spec && "${check[@]}" -o "$build/Spec.olean" Spec.lean)
 for module in Proofs Bytes Chunk RustTables RustEncode RustDecode JsEncode JsDecode JsValidate JsBytes UuidText UuidTextScan RustUuidText RustUuidLayout RustUuidFormat JsTextParse JsText JsGenerate; do
   "${check[@]}" -o "$build/$module.olean" "$module.lean"
 done

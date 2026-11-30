@@ -1,7 +1,7 @@
 defmodule Uuid58.ConformanceTest do
   use ExUnit.Case, async: true
 
-  # Every applicable case in spec/vectors.json (SPEC.md section 8).
+  # Every applicable case in spec/vectors.json (spec section 8).
   # Cases marked "lenient" are accepted by JavaScript 1.x only; this
   # implementation is strict and must reject them (section 9.1).
 

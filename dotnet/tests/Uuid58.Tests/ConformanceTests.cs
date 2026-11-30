@@ -1,5 +1,5 @@
 // Runs the shared test vectors in spec/vectors.json against this library
-// (SPEC.md Section 8).
+// (spec Section 8).
 
 using System;
 using System.Collections.Generic;

@@ -2,7 +2,7 @@
 --   psql -v ON_ERROR_STOP=1 -f test.sql
 -- Installs uuid58.sql into a temporary schema, so it leaves nothing behind.
 -- Run it in both a UTF8 and a SQL_ASCII database: in SQL_ASCII, text can
--- hold bytes that are not valid UTF-8 (SPEC.md Section 8).
+-- hold bytes that are not valid UTF-8 (spec Section 8).
 
 \set QUIET on
 BEGIN;
@@ -128,7 +128,7 @@ BEGIN
     INSERT INTO failures VALUES ('ordering');
   END IF;
 
-  -- Inputs that are not valid UTF-8 (SPEC.md Section 8). Only a SQL_ASCII
+  -- Inputs that are not valid UTF-8 (spec Section 8). Only a SQL_ASCII
   -- database can hold them in text.
   IF current_setting('server_encoding') = 'SQL_ASCII' THEN
     -- [function, input bytes in hex]

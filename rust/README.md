@@ -23,7 +23,7 @@ f4b247fd-1f87-45d4-aa06-1c6fc0a8dfaf  ⇄  XDY9dmBbcMBXqcRvYw8xJ2
   above 128 bits, with a typed error.
 
 [Try it in your browser](https://nakanoasaservice.github.io/uuid58/) ·
-[Specification](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md) ·
+[Specification](https://nakanoasaservice.github.io/uuid58/spec/) ·
 [Other languages](https://github.com/nakanoasaservice/uuid58#install)
 
 ## Installation
@@ -139,7 +139,7 @@ supports your toolchain.
 
 ## Compatibility
 
-This crate implements [uuid58 spec 1.1.0](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md) and
+This crate implements [uuid58 spec 1.1.0](https://nakanoasaservice.github.io/uuid58/spec/) and
 passes the shared [test vectors](https://github.com/nakanoasaservice/uuid58/blob/main/spec/vectors.json), so it
 produces exactly the same strings as the other implementations.
 

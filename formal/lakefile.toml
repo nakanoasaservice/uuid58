@@ -1,7 +1,7 @@
-# Renders the specification and its proofs as a website with Verso (see README.md).
-# The proofs themselves are checked by check.sh, which does not use Lake.
+# Builds the specification, which is a Verso document in ../spec, and the program that
+# writes it as a web page. check.sh uses the Verso libraries that this project builds.
 name = "uuid58"
-defaultTargets = ["Spec", "Proofs"]
+defaultTargets = ["Spec"]
 
 [[require]]
 name = "verso"
@@ -11,6 +11,9 @@ rev = "v4.36.0"
 [[lean_lib]]
 name = "Spec"
 srcDir = "../spec"
+leanOptions = { warningAsError = true }
 
-[[lean_lib]]
-name = "Proofs"
+[[lean_exe]]
+name = "spec-html"
+root = "SpecHtml"
+srcDir = "../spec"

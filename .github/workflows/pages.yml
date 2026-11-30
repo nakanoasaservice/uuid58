@@ -1,8 +1,9 @@
 name: Pages
 
 # Builds site/ and deploys it to https://nakanoasaservice.github.io/uuid58/.
-# The site imports the library from js/ and reads spec/, so changes there
-# redeploy it too.
+# The site imports the library from js/. Its spec page is built from spec/ with
+# Lean and Verso, which the Lake files in formal/ pin, so changes there redeploy
+# it too.
 on:
   push:
     branches:
@@ -11,6 +12,9 @@ on:
       - "site/**"
       - "js/**"
       - "spec/**"
+      - "formal/lakefile.toml"
+      - "formal/lake-manifest.json"
+      - "formal/lean-toolchain"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -44,6 +48,23 @@ jobs:
 
       - name: Build
         run: vp build
+
+      - name: Install the pinned Lean release
+        working-directory: ${{ runner.temp }}
+        run: |
+          version=$(cut -d: -f2 "$GITHUB_WORKSPACE/formal/lean-toolchain")
+          curl -fsSL --retry 3 "https://github.com/leanprover/lean4/releases/download/$version/lean-${version#v}-linux.tar.zst" -o lean.tar.zst
+          sha256sum --check <<'SUMS'
+          2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb  lean.tar.zst
+          SUMS
+          tar --zstd -xf lean.tar.zst
+          echo "$RUNNER_TEMP/lean-${version#v}-linux/bin" >> "$GITHUB_PATH"
+
+      - name: Build the spec page
+        working-directory: ${{ github.workspace }}
+        run: |
+          spec/build.sh "$RUNNER_TEMP/spec"
+          cp -r "$RUNNER_TEMP/spec/html-single" site/dist/spec
 
       - uses: actions/upload-pages-artifact@v5.0.0
         with:

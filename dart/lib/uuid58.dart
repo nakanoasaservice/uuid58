@@ -6,7 +6,7 @@
 /// ```
 ///
 /// This library implements the
-/// [uuid58 specification](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md).
+/// [uuid58 specification](https://nakanoasaservice.github.io/uuid58/spec/).
 /// It works the same on the Dart VM, AOT (Flutter), and the web: all
 /// arithmetic uses 32-bit words and stays below 2^53, so it never depends on
 /// 64-bit integers.
@@ -257,7 +257,7 @@ List<int> _decodeWords(String s) {
     );
   }
   // Same length and ASCII only, so code-unit order is numeric order
-  // (SPEC.md Section 3.2).
+  // (spec Section 3.2).
   if (s.compareTo(uuid58Max) > 0) {
     throw Uuid58Exception(
       Uuid58ErrorKind.overflow,

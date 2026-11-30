@@ -28,7 +28,7 @@ f4b247fd-1f87-45d4-aa06-1c6fc0a8dfaf  ⇄  XDY9dmBbcMBXqcRvYw8xJ2
   above 128 bits, with an exception that tells you which kind of error it was.
 
 [Try it in your browser](https://nakanoasaservice.github.io/uuid58/) ·
-[Specification](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md) ·
+[Specification](https://nakanoasaservice.github.io/uuid58/spec/) ·
 [Other languages](https://github.com/nakanoasaservice/uuid58#install)
 
 > **Status:** the library is 0.x, so its API may still change. The encoding
@@ -150,7 +150,7 @@ differs from this one.
 ## Compatibility
 
 This package implements
-[uuid58 specification](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md)
+[uuid58 specification](https://nakanoasaservice.github.io/uuid58/spec/)
 1.0.0 and passes every case in
 [`spec/vectors.json`](https://github.com/nakanoasaservice/uuid58/blob/main/spec/vectors.json),
 so its output is identical to the

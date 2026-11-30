@@ -22,7 +22,7 @@ f4b247fd-1f87-45d4-aa06-1c6fc0a8dfaf  ⇄  XDY9dmBbcMBXqcRvYw8xJ2
 - **No dependencies.** Requires Dart 3.6 or later.
 
 [Try it in your browser](https://nakanoasaservice.github.io/uuid58/) ·
-[Specification](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md) ·
+[Specification](https://nakanoasaservice.github.io/uuid58/spec/) ·
 [Other languages](https://github.com/nakanoasaservice/uuid58#install)
 
 ## Installation
@@ -101,7 +101,7 @@ and may change.
 
 ### Accepted UUID strings
 
-`uuid58Encode` accepts exactly two forms, in any letter case (SPEC.md
+`uuid58Encode` accepts exactly two forms, in any letter case (spec
 Section 5.1):
 
 - hyphenated, 36 characters: `f4b247fd-1f87-45d4-aa06-1c6fc0a8dfaf`
@@ -116,7 +116,7 @@ character, including a lone surrogate, is rejected.
 ## Compatibility
 
 This package implements
-[uuid58 specification](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md)
+[uuid58 specification](https://nakanoasaservice.github.io/uuid58/spec/)
 1.1.0 and passes every case in
 [`spec/vectors.json`](https://github.com/nakanoasaservice/uuid58/blob/main/spec/vectors.json),
 so its output is identical to the

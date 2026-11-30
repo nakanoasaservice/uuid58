@@ -6,16 +6,16 @@ require_relative "uuid58/version"
 # Encode UUIDs as 22-character, order-preserving Base58 strings.
 #
 # Implements the uuid58 specification:
-# https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md
+# https://nakanoasaservice.github.io/uuid58/spec/
 #
 #   Uuid58.encode("f4b247fd-1f87-45d4-aa06-1c6fc0a8dfaf") # => "XDY9dmBbcMBXqcRvYw8xJ2"
 #   Uuid58.decode("XDY9dmBbcMBXqcRvYw8xJ2") # => "f4b247fd-1f87-45d4-aa06-1c6fc0a8dfaf"
 #
 # Every check works on the bytes of the string, so any byte 0x80 or above
 # (any non-ASCII character, or ill-formed text) is rejected, whatever the
-# string's encoding claims (SPEC.md Section 4.1).
+# string's encoding claims (spec Section 4.1).
 module Uuid58
-  # The Bitcoin Base58 alphabet, in ascending ASCII order (SPEC.md Section 2).
+  # The Bitcoin Base58 alphabet, in ascending ASCII order (spec Section 2).
   ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
   # The largest valid uuid58 string, the encoding of 2**128 - 1.
@@ -25,7 +25,7 @@ module Uuid58
   MAX_INT = (1 << 128) - 1
 
   # Base class for every error raised for invalid input. Inspect #kind, or
-  # rescue a subclass, to tell the spec error kinds (SPEC.md Section 7) apart.
+  # rescue a subclass, to tell the spec error kinds (spec Section 7) apart.
   # Error messages are not part of the specification and may change.
   class Error < ArgumentError
     # The spec error kind: :invalid_length, :invalid_character or :overflow.
@@ -136,13 +136,13 @@ module Uuid58
   # Decodes a uuid58 string to an Integer in 0..2**128 - 1.
   # Raises the same errors as #decode.
   #
-  # Checks length, then characters, then range (SPEC.md Section 4).
+  # Checks length, then characters, then range (spec Section 4).
   def decode_int(str)
     raise TypeError, "expected a String, not #{str.class}" unless str.is_a?(String)
 
     str = ascii_compatible(str)
     # Length in bytes: for non-ASCII input this may report :invalid_length
-    # instead of :invalid_character, which SPEC.md Section 4.1 allows.
+    # instead of :invalid_character, which spec Section 4.1 allows.
     if str.bytesize != ENCODED_LENGTH
       raise InvalidLengthError,
             "Invalid uuid58 length: expected #{ENCODED_LENGTH} characters, " \
@@ -165,7 +165,7 @@ module Uuid58
   # any non-String returns false.
   def valid?(str)
     # Same length and alphabet, so byte order equals numeric order
-    # (SPEC.md Section 3.2) and comparing with MAX_UUID58 checks the range.
+    # (spec Section 3.2) and comparing with MAX_UUID58 checks the range.
     return false unless str.is_a?(String)
 
     str = ascii_compatible(str)
@@ -194,7 +194,7 @@ module Uuid58
     out.join
   end
 
-  # Parses the hyphenated or plain UUID form strictly (SPEC.md Section 5.1),
+  # Parses the hyphenated or plain UUID form strictly (spec Section 5.1),
   # byte by byte. String#to_i(16) alone is not used for validation: it
   # accepts signs, underscores and trailing garbage.
   def parse_uuid(str)

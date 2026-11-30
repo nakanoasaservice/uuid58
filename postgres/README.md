@@ -25,7 +25,7 @@ f4b247fd-1f87-45d4-aa06-1c6fc0a8dfaf  ⇄  XDY9dmBbcMBXqcRvYw8xJ2
 - Requires PostgreSQL 14 or later.
 
 [Try it in your browser](https://nakanoasaservice.github.io/uuid58/) ·
-[Specification](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md) ·
+[Specification](https://nakanoasaservice.github.io/uuid58/spec/) ·
 [Other languages](https://github.com/nakanoasaservice/uuid58#install)
 
 ## Install
@@ -134,7 +134,7 @@ your application with one of the other implementations instead.
 
 ## Compatibility
 
-These functions implement [uuid58 spec 1.1.0](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md)
+These functions implement [uuid58 spec 1.1.0](https://nakanoasaservice.github.io/uuid58/spec/)
 and pass every applicable case in the shared
 [test vectors](https://github.com/nakanoasaservice/uuid58/blob/main/spec/vectors.json). A string produced in the
 database decodes to the same UUID in every other implementation, and the

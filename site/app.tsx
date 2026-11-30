@@ -18,7 +18,7 @@ import { examplePair, libraries } from "./libraries";
 
 const REPO = "https://github.com/nakanoasaservice/uuid58";
 const SPEC_VERSION = __SPEC_VERSION__;
-/** The spec page, rendered from spec/SPEC.md at build time. */
+/** The spec page, which the Pages workflow builds from spec/Spec.lean. */
 const SPEC = "./spec/";
 
 type Field = "encoded" | "decoded";

@@ -15,14 +15,14 @@ f4b247fd-1f87-45d4-aa06-1c6fc0a8dfaf  ⇄  XDY9dmBbcMBXqcRvYw8xJ2
 - **Sortable**: sorting uuid58 strings bytewise sorts the UUIDs numerically,
   so UUIDv7 IDs stay time-ordered.
 - **Stable spec, well tested**: implements
-  [uuid58 spec 1.1.0](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md)
+  [uuid58 spec 1.1.0](https://nakanoasaservice.github.io/uuid58/spec/)
   and passes its 200+ shared
   [test vectors](https://github.com/nakanoasaservice/uuid58/blob/main/spec/vectors.json),
   so output matches every other language.
 - **No dependencies**, Ruby 3.2+.
 
 [Try it in your browser](https://nakanoasaservice.github.io/uuid58/) ·
-[Specification](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md) ·
+[Specification](https://nakanoasaservice.github.io/uuid58/spec/) ·
 [Other languages](https://github.com/nakanoasaservice/uuid58#install)
 
 ## Install
@@ -88,14 +88,14 @@ explicitly.
 
 Every check works on bytes, so any byte `0x80` or above is rejected, whatever
 the string's encoding
-([SPEC.md Section 4.1](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md#41-measuring-length)). Strings in an encoding that is
+([spec Section 4.1](https://nakanoasaservice.github.io/uuid58/spec/#measuring-length)). Strings in an encoding that is
 not ASCII-compatible (UTF-16, UTF-32) are transcoded to UTF-8 first.
 
 ### Errors
 
 All invalid-input errors subclass `Uuid58::Error`, which subclasses
 `ArgumentError`. Each has a `kind` symbol naming the spec error kind
-([SPEC.md Section 7](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md#7-errors)):
+([spec Section 7](https://nakanoasaservice.github.io/uuid58/spec/#errors)):
 
 | Exception                       | `kind`               | Raised when                                                          |
 | ------------------------------- | -------------------- | -------------------------------------------------------------------- |
@@ -137,7 +137,7 @@ change.
 ### Accepted UUID strings
 
 `encode` accepts exactly two textual forms, in any letter case
-([SPEC.md Section 5.1](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md#51-accepted-forms)):
+([spec Section 5.1](https://nakanoasaservice.github.io/uuid58/spec/#accepted-forms)):
 
 - hyphenated, 36 characters: `f4b247fd-1f87-45d4-aa06-1c6fc0a8dfaf`
 - plain, 32 hex digits: `f4b247fd1f8745d4aa061c6fc0a8dfaf`
@@ -148,7 +148,7 @@ hyphens, and surrounding whitespace or newlines.
 ## Compatibility
 
 This gem implements
-[uuid58 spec 1.1.0](https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md)
+[uuid58 spec 1.1.0](https://nakanoasaservice.github.io/uuid58/spec/)
 and passes every case in
 [`spec/vectors.json`](https://github.com/nakanoasaservice/uuid58/blob/main/spec/vectors.json)
 in CI. A string encoded here decodes to the same UUID with every other

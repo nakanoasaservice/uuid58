@@ -29,7 +29,7 @@ f4b247fd-1f87-45d4-aa06-1c6fc0a8dfaf  ⇄  XDY9dmBbcMBXqcRvYw8xJ2
 
 ## Stable and well tested
 
-- **[Spec 1.1.0](spec/SPEC.md)** defines the alphabet, the padding, every
+- **[Spec 1.1.0](https://nakanoasaservice.github.io/uuid58/spec/)** defines the alphabet, the padding, every
   accepted input, and every error kind. The format will not change within
   1.x.
 - **[Shared test vectors](spec/vectors.json)**: over 200 cases, 120 of them

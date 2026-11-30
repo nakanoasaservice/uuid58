@@ -15,7 +15,7 @@ import {
 } from "./index.ts";
 
 // Conformance tests against the language-neutral test vectors in spec/.
-// See spec/SPEC.md, Section 8.
+// See the spec, Section 8.
 
 interface Case {
   description: string;
@@ -30,12 +30,12 @@ interface Vectors {
     invalid: (Case & {
       input: string;
       errors: string[];
-      // Only for 1.x (SPEC.md, Section 9.1).
+      // Only for 1.x (spec, Section 9.1).
       lenient?: boolean;
       lenient_output?: string;
     })[];
     invalid_bytes: (Case & { bytes: string; errors: string[] })[];
-    // Not tested: the JS API has no integer input (SPEC.md 3.3).
+    // Not tested: the JS API has no integer input (spec 3.3).
     invalid_integers: (Case & { integer: string; errors: string[] })[];
   };
   decode: {
@@ -83,7 +83,7 @@ describe(`spec vectors (spec ${vectors.spec_version})`, () => {
   });
 
   // Includes the vectors marked `lenient`: only 1.x accepted them
-  // (SPEC.md, Section 9.1).
+  // (spec, Section 9.1).
   describe("encode: invalid", () => {
     for (const c of vectors.encode.invalid) {
       it(c.description, () => {

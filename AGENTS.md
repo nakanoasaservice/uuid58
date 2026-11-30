@@ -8,7 +8,7 @@ Write issues, pull requests, and commit messages in English.
 
 One implementation per directory, all checked against `spec/vectors.json`. `site/` is the website (it builds against `js/` and reads `spec/`). `formal/` holds the Lean proofs.
 
-The specification's source is `spec/Spec.lean`, a Lean file whose comments are the prose and whose definitions the proofs in `formal/` use. `spec/SPEC.md` is generated from it: edit `Spec.lean`, run `spec/render.sh` and commit both. A definition of type `Prop` in `Spec.lean` is a claim and needs a theorem in `formal/Proofs.lean`.
+The specification's source is `spec/Spec.lean`, a Verso document: prose with Lean code blocks, whose definitions the proofs in `formal/` use. There is no Markdown copy. `spec/build.sh` checks it and writes it as a web page, which the Pages workflow publishes at https://nakanoasaservice.github.io/uuid58/spec/. Link to that page, and give each section a `tag`, which is its anchor. A definition of type `Prop` in `Spec.lean` is a claim and needs a theorem in `formal/Proofs.lean`.
 
 ## Toolchain and verify commands
 
@@ -29,7 +29,7 @@ Toolchain majors are selected in each directory's `mise.toml`. For JavaScript, `
 | `postgres/` | PostgreSQL 14 and 18 | `psql -v ON_ERROR_STOP=1 -f test.sql` |
 | `mysql/` | MySQL 8.4 and 26, MariaDB 10.11 and 12 | `./test.sh` |
 | `/` (Nix) | Nix with flakes | `nix flake check -L` |
-| `spec/`, `formal/` | Python 3, Lean + Aeneas (`formal/lean-toolchain`, `formal/aeneas-version`) | `python3 spec/generate_vectors.py --check`, `spec/render.sh --check`, `formal/check.sh`, `lake build :literateHtml` (in `formal/`) |
+| `spec/`, `formal/` | Python 3, Lean + Aeneas (`formal/lean-toolchain`, `formal/aeneas-version`) | `python3 spec/generate_vectors.py --check`, `formal/check.sh`, `spec/build.sh` |
 
 ## CI
 
@@ -50,12 +50,12 @@ Not managed by Dependabot (update by hand, together):
 - `uv_build` in `python/pyproject.toml`: keep it in step with `[tool.uv] required-version` and `python/mise.toml`.
 - Maven in `java/.mvn/wrapper/maven-wrapper.properties`: keep it in step with `java/mise.toml`.
 - JUnit majors in `java/pom.xml`: JUnit 6 requires Java 17, and the library targets Java 8.
-- Toolchain versions in `mise.toml` files, CI matrices, and `formal/lean-toolchain` / `formal/aeneas-version` (with the SHA-256 sums in `ci-spec.yml`).
-- Verso in `formal/lakefile.toml`: its tag is the Lean version in `formal/lean-toolchain`. Change both together and refresh `formal/lake-manifest.json` with `lake update`.
+- Toolchain versions in `mise.toml` files, CI matrices, and `formal/lean-toolchain` / `formal/aeneas-version` (with the SHA-256 sums in `ci-spec.yml` and `pages.yml`).
+- Verso in `formal/lakefile.toml`: its tag is the Lean version in `formal/lean-toolchain`. Change both together and refresh `formal/lake-manifest.json` with `lake update`. Verso and Aeneas must use the same revision of each package they share; `formal/check.sh` compares the two manifests.
 
 ## Deploys and releases
 
-- Merging to `main` deploys the website to GitHub Pages (`pages.yml`) when the merge touches `site/`, `js/`, `spec/` or `pages.yml`. Nothing else deploys or publishes on merge.
+- Merging to `main` deploys the website to GitHub Pages (`pages.yml`) when the merge touches `site/`, `js/`, `spec/`, the Lake files in `formal/` or `pages.yml`. The workflow builds the spec page from `spec/Spec.lean` with Lean and Verso. Nothing else deploys or publishes on merge.
 - Packages publish only when a release tag is pushed. Each tag triggers its workflow and creates a GitHub Release:
 
   | Tag | Workflow | Publishes to |

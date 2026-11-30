@@ -1,7 +1,7 @@
 """Encode UUIDs as 22-character, order-preserving Base58 strings.
 
 This package implements the uuid58 specification:
-https://github.com/nakanoasaservice/uuid58/blob/main/spec/SPEC.md
+https://nakanoasaservice.github.io/uuid58/spec/
 
 >>> import uuid58
 >>> uuid58.encode("f4b247fd-1f87-45d4-aa06-1c6fc0a8dfaf")
@@ -37,7 +37,7 @@ __all__ = [
 __version__ = "0.1.1"
 
 ALPHABET: Final = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
-"""The Bitcoin Base58 alphabet, in ascending ASCII order (SPEC.md Section 2)."""
+"""The Bitcoin Base58 alphabet, in ascending ASCII order (spec Section 2)."""
 
 MAX_UUID58: Final = "YcVfxkQb6JRzqk5kF2tNLv"  # cspell:disable-line
 """The largest valid uuid58 string, the encoding of 2**128 - 1."""
@@ -53,7 +53,7 @@ _HYPHEN_POSITIONS: Final = (8, 13, 18, 23)
 
 
 class ErrorKind(str, enum.Enum):
-    """The error kinds defined in SPEC.md Section 7.
+    """The error kinds defined in spec Section 7.
 
     Members compare equal to their spec names, e.g.
     ``ErrorKind.OVERFLOW == "overflow"``.
@@ -75,7 +75,7 @@ class Uuid58Error(ValueError):
     """
 
     kind: ErrorKind
-    """The spec error kind (SPEC.md Section 7)."""
+    """The spec error kind (spec Section 7)."""
 
 
 class InvalidLengthError(Uuid58Error):
@@ -113,7 +113,7 @@ def _encode_uint128(value: int) -> str:
 
 
 def _parse_uuid_string(s: str) -> int:
-    """Parses the hyphenated or plain UUID form strictly (SPEC.md Section 5.1).
+    """Parses the hyphenated or plain UUID form strictly (spec Section 5.1).
 
     ``uuid.UUID()`` and ``int(s, 16)`` are deliberately not used for
     validation: both accept inputs the spec requires to be rejected.
@@ -191,7 +191,7 @@ def encode(value: UUIDLike) -> str:
 
 
 def _decode_uint128(s: str) -> int:
-    """Decodes per SPEC.md Section 4: length, then characters, then range."""
+    """Decodes per spec Section 4: length, then characters, then range."""
     if not isinstance(s, str):
         raise TypeError(f"expected str, not {type(s).__name__}")
     if len(s) != _ENCODED_LENGTH:
@@ -259,7 +259,7 @@ def is_uuid58(s: object) -> bool:
     Never raises; any non-str input returns False.
     """
     # Same length and alphabet, so ASCII order equals numeric order
-    # (SPEC.md Section 3.2) and comparing with MAX_UUID58 checks the range.
+    # (spec Section 3.2) and comparing with MAX_UUID58 checks the range.
     return (
         isinstance(s, str)
         and len(s) == _ENCODED_LENGTH
