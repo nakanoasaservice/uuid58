@@ -23,34 +23,24 @@ jobs:
         id: meta
         uses: dependabot/fetch-metadata@v3.1.0
 
-      # Safe = every updated dependency is a patch/minor update on a >=1.0 version,
-      # a GitHub Actions major, or the nixpkgs flake input.
-      # Other majors and 0.x minors (breaking under SemVer) are left without auto-merge;
-      # the AI task picks up Dependabot PRs that have no auto-merge or a failed check.
+      # update-type is the largest update in the PR (a group can hold several).
+      # Auto-merge patch/minor updates, GitHub Actions majors and the nixpkgs flake input;
+      # leave other majors and updates without a SemVer type for review.
+      # The AI task picks up Dependabot PRs that have no auto-merge or a failed check.
+      # A GitHub Actions major usually only bumps the runtime Node.js version;
+      # the CI jobs that use the action run on the PR, so the required check covers it.
       # nixpkgs is a commit on nixos-unstable, not a SemVer release, and
       # fetch-metadata reports every bump as a major. It only feeds the flake,
       # which ci-nix.yml checks on every flake.lock change.
-      # A GitHub Actions major usually only bumps the runtime Node.js version;
-      # the CI jobs that use the action run on the PR, so the required check covers it.
-      - name: Decide
-        id: decide
-        env:
-          DEPS: ${{ steps.meta.outputs.updated-dependencies-json }}
-        run: |
-          unsafe=$(jq '[.[] | select(
-              ((.packageEcosystem == "nix" and .dependencyName == "nixpkgs") | not)
-              and (
-                (.updateType == "version-update:semver-major" and .packageEcosystem != "github_actions")
-                or (.updateType == "version-update:semver-minor" and ((.prevVersion // "") | startswith("0.")))
-                or ((.updateType // "") == "")
-              )
-            )] | length' <<<"$DEPS")
-          echo "Unsafe updates: $unsafe"
-          if [ "$unsafe" = "0" ]; then echo "safe=true" >>"$GITHUB_OUTPUT"; else echo "safe=false" >>"$GITHUB_OUTPUT"; fi
-
-      # Merges only after the required "Check" status passes (enforced by the main ruleset).
+      # Merges only after the required "check" status passes (enforced by the main ruleset).
       - name: Enable auto-merge
-        if: steps.decide.outputs.safe == 'true'
+        if: >-
+          steps.meta.outputs.update-type == 'version-update:semver-patch' ||
+          steps.meta.outputs.update-type == 'version-update:semver-minor' ||
+          (steps.meta.outputs.update-type == 'version-update:semver-major' &&
+           steps.meta.outputs.package-ecosystem == 'github_actions') ||
+          (steps.meta.outputs.package-ecosystem == 'nix' &&
+           steps.meta.outputs.dependency-names == 'nixpkgs')
         run: gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
