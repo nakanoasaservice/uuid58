@@ -1,9 +1,11 @@
 name: Dependabot triage
 
-# pull_request_target: Dependabot-triggered pull_request runs get a read-only token.
-# This workflow never checks out PR code, so running with the base workflow is safe.
+# pull_request, not pull_request_target: GitHub restricts pull_request_target on
+# public repositories by default, and the run fails at startup. A Dependabot-triggered
+# pull_request run gets the write permissions listed below. This workflow never
+# checks out PR code.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 permissions:
