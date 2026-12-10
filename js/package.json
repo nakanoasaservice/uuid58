@@ -57,7 +57,7 @@
   "devDependencies": {
     "@types/node": "^26.6.6",
     "bs58": "6.0.0",
-    "jsr": "^0.14.3",
+    "jsr": "^0.16.1",
     "short-uuid": "6.0.3",
     "typescript": "^7.0.2",
     "vite-plus": "catalog:"
