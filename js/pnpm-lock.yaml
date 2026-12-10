@@ -191,8 +191,8 @@ importers:
         specifier: 6.0.0
         version: 6.0.0
       jsr:
-        specifier: ^0.14.3
-        version: 0.14.3
+        specifier: ^0.16.1
+        version: 0.16.1
       short-uuid:
         specifier: 6.0.3
         version: 6.0.3
@@ -949,8 +949,8 @@ packages:
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
 
-  jsr@0.14.3:
-    resolution: {integrity: sha512-PGxnDepx7vwJoZQe2SHbyBiFfpGwsOKmX4kn/wZZqfMafV7fjXqTxSaX6lp9QHYkSTLKkER+P/wmrZY3gVJNzg==}
+  jsr@0.16.1:
+    resolution: {integrity: sha512-a2BCF8RTDRmyijQfMIulEuzqNVFvUxKm7MgCijtNMuapV2O5qeI59ifvxH1+iQ6jcsFAkJXsxOlwrnGP11lFVw==}
     hasBin: true
 
   lightningcss-android-arm64@1.33.0:
@@ -1110,10 +1110,6 @@ packages:
 
   react-is@17.0.2:
     resolution: {integrity: sha512-w2GsyukL62IJnlaff/nRegPQR94C/XXamvMWmSHRJ4y7Ts/4ocGRmTHvOs8PSE6pB3dWOrD/nueuU5sduBsQ4w==}
-
-  semiver@1.1.0:
-    resolution: {integrity: sha512-QNI2ChmuioGC1/xjyYwyZYADILWyW6AmS1UH6gDj/SFUUUS4MBAWs/7mxnkRPc/F4iHezDP+O8t0dO8WHiEOdg==}
-    engines: {node: '>=6'}
 
   short-uuid@6.0.3:
     resolution: {integrity: sha512-UMZ3rYOoid307EqWsPTnoBUSOB51Fi28vUMPigUsSCmbaSvslyf/SlXZWOn4btj8tokhBTBkPFKVKKlIolEG1w==}
@@ -1692,10 +1688,9 @@ snapshots:
 
   js-tokens@4.0.0: {}
 
-  jsr@0.14.3:
+  jsr@0.16.1:
     dependencies:
       node-stream-zip: 1.16.0
-      semiver: 1.1.0
 
   lightningcss-android-arm64@1.33.0:
     optional: true
@@ -1832,8 +1827,6 @@ snapshots:
       react-is: 17.0.2
 
   react-is@17.0.2: {}
-
-  semiver@1.1.0: {}
 
   short-uuid@6.0.3:
     dependencies:
