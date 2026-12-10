@@ -16,7 +16,7 @@
   "devDependencies": {
     "@solidjs/vite-plugin": "^3.0.1",
     "@types/node": "^26.6.11",
-    "shiki": "^4.6.0",
+    "shiki": "^4.6.1",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   },
