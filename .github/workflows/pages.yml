@@ -38,7 +38,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Vite+
-        uses: voidzero-dev/setup-vp@v1.22.1
+        uses: voidzero-dev/setup-vp@v1.23.1
         with:
           working-directory: site
           cache: true
@@ -73,7 +73,7 @@ jobs:
           spec/build.sh "$RUNNER_TEMP/spec"
           cp -r "$RUNNER_TEMP/spec/html-single" site/dist/spec
 
-      - uses: actions/upload-pages-artifact@v5.0.0
+      - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: site/dist
 
