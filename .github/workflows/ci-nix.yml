@@ -16,7 +16,7 @@ jobs:
           persist-credentials: false
 
       - name: Install Nix
-        uses: cachix/install-nix-action@v32.1.0
+        uses: cachix/install-nix-action@v32.1.1
 
       # Builds the CLI and runs its tests (flake.nix checks).
       - name: Run nix flake check

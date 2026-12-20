@@ -31,7 +31,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Dart
-        uses: dart-lang/setup-dart@v1.8.2
+        uses: dart-lang/setup-dart@v1.9.0
         with:
           sdk: stable
 
@@ -66,7 +66,7 @@ jobs:
     permissions:
       contents: read
       id-token: write # OIDC for pub.dev automated publishing
-    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1.8.2
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1.9.0
     with:
       environment: production
       working-directory: dart
