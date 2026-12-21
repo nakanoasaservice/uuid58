@@ -43,6 +43,7 @@ Toolchain majors are selected in each directory's `mise.toml`. For JavaScript, `
 - Dependabot opens update PRs (`.github/dependabot.yml`): language ecosystems daily, `github-actions` and `nix` weekly, with a cooldown. Patch/minor updates are grouped per directory; each major is its own PR.
 - `.github/workflows/dependabot-triage.yml` enables auto-merge for patch/minor updates (0.x minors included), for GitHub Actions majors, and for the `nixpkgs` flake input (a commit on `nixos-unstable` that `ci-nix.yml` checks). GitHub merges them once `check` passes. Other majors, updates without a SemVer type and any other flake input are left for review.
 - Dependabot updates `actions.lock` together with the workflow files in `github-actions` PRs.
+- `@types/node` major updates are ignored by Dependabot. Its major tracks the Node major: bump it by hand when the development Node version (`devEngines.runtime` in `js/package.json` and `site/package.json`) moves to a new Node major, never ahead of it.
 
 Not managed by Dependabot (update by hand, together):
 

@@ -32,6 +32,10 @@ updates:
       - dependency-name: "vite"
       - dependency-name: "vite-plus"
       - dependency-name: "vitest"
+      # @types/node majors track Node majors. Bump it by hand together with the
+      # Node version used for development, not ahead of it.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       js-minor-patch:
         update-types: ["minor", "patch"]
@@ -58,6 +62,10 @@ updates:
       - dependency-name: "vite"
       - dependency-name: "vite-plus"
       - dependency-name: "vitest"
+      # @types/node majors track Node majors. Bump it by hand together with the
+      # Node version used for development, not ahead of it.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       site-minor-patch:
         update-types: ["minor", "patch"]
