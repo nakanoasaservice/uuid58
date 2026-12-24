@@ -33,7 +33,7 @@ Specification = "https://nakanoasaservice.github.io/uuid58/spec/"
 Issues = "https://github.com/nakanoasaservice/uuid58/issues"
 
 [build-system]
-requires = ["uv_build>=0.13,<0.14"]
+requires = ["uv_build>=0.14,<0.15"]
 build-backend = "uv_build"
 
 [dependency-groups]
@@ -46,7 +46,7 @@ dev = [
 
 [tool.uv]
 # Keep in sync with mise.toml. setup-uv in CI reads this too.
-required-version = ">=0.13,<0.14"
+required-version = ">=0.14,<0.15"
 
 [tool.ruff]
 line-length = 88
