@@ -61,7 +61,7 @@ jobs:
 
   release:
     needs: publish
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     # The write token lives only in this job, which runs no project code.
     permissions:
       contents: write
